@@ -105,8 +105,9 @@ Bấm **Xuất CV** trên website để xem trước tờ A4, rồi chọn:
 ### Vercel (khuyên dùng)
 
 1. Đẩy code lên GitHub.
-2. Trên [Vercel](https://vercel.com) chọn **Add New → Project**, chọn repo, đặt **Root Directory** là `frontend`.
-3. Bấm **Deploy**. `frontend/vercel.json` đã cấu hình sẵn để mọi đường dẫn (`/about`, `/projects/passbee`…) đều mở đúng trang.
+2. Trên [Vercel](https://vercel.com) chọn **Add New → Project** và chọn repo. Giữ nguyên mọi thiết lập mặc định.
+3. Bấm **Deploy**. File `vercel.json` ở thư mục gốc đã cấu hình sẵn cách build và để mọi đường dẫn (`/about`, `/projects/passbee`…) đều mở đúng trang.
+4. Mỗi lần push lên GitHub, Vercel tự deploy lại.
 
 ### Render
 
