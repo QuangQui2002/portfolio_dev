@@ -1,0 +1,22 @@
+{
+  "name": "portfolio-qui-frontend",
+  "version": "2.0.0",
+  "private": true,
+  "description": "CV & Portfolio — Vue 3 + Vite + Vue Router",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:api": "vite --mode api",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "html2pdf.js": "^0.10.1",
+    "vue": "^3.5.13",
+    "vue-router": "^4.5.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "^5.2.1",
+    "vite": "^6.0.0"
+  }
+}

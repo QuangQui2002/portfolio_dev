@@ -1,13 +1,16 @@
 {
   "name": "portfolio-qui-dev",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "description": "CV & Portfolio — chạy mọi lệnh từ thư mục gốc",
   "scripts": {
-    "postinstall": "npm install --prefix backend --no-audit --no-fund",
-    "dev": "npm run dev --prefix backend",
+    "postinstall": "npm install --prefix frontend --no-audit --no-fund && npm install --prefix backend --no-audit --no-fund",
+    "dev": "npm run dev --prefix frontend",
+    "dev:api": "npm run dev:api --prefix frontend",
+    "dev:server": "npm run dev --prefix backend",
+    "build": "npm run build --prefix frontend",
     "start": "npm start --prefix backend",
-    "images": "npm run images --prefix backend",
+    "preview": "npm run build && npm start",
     "seed": "npm run seed --prefix backend",
     "seed:force": "npm run seed:force --prefix backend"
   },

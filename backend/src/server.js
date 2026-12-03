@@ -4,8 +4,8 @@ import express from 'express';
 import helmet from 'helmet';
 import compression from 'compression';
 import { env, assertSupabaseEnv, assertAdminEnv } from './config/env.js';
+import fs from 'node:fs';
 import { errorHandler, notFound } from './middleware/error.js';
-import { writeManifest, watchImages } from './lib/image-manifest.js';
 
 // Chỉ nạp code Supabase/admin khi bật DATA_SOURCE=supabase
 if (env.useSupabase) {
@@ -15,16 +15,12 @@ if (env.useSupabase) {
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '../..');
-const FRONTEND_DIR = path.join(ROOT, 'frontend');
+// Frontend Vue đã build (npm run build) — nằm ở frontend/dist
+const FRONTEND_DIR = path.join(ROOT, 'frontend', 'dist');
+const INDEX_HTML = path.join(FRONTEND_DIR, 'index.html');
 const ADMIN_DIR = path.join(ROOT, 'admin');
-
-/* ---------- Danh sách ảnh (frontend/data/image-manifest.js) ---------- */
-// Quét frontend/images/ mỗi lần khởi động; khi dev thì tự quét lại lúc thêm/xoá ảnh.
-try {
-  await writeManifest(FRONTEND_DIR);
-  if (!env.isProd) watchImages(FRONTEND_DIR, () => console.log('↻ Đã cập nhật danh sách ảnh — F5 để xem'));
-} catch (e) {
-  console.warn('⚠ Không tạo được danh sách ảnh:', e.message);
+if (!fs.existsSync(INDEX_HTML)) {
+  console.warn('⚠ Chưa có frontend/dist — chạy `npm run build` ở thư mục gốc trước khi dùng server này.');
 }
 
 const app = express();
@@ -90,18 +86,26 @@ if (env.useSupabase) {
 app.use('/api', notFound);
 
 /* ---------- Giao diện ---------- */
+const HASHED = `${path.sep}assets${path.sep}`;
 const staticOpts = {
-  extensions: ['html'],
+  index: false, // index.html do route SPA bên dưới trả về
   setHeaders(res, filePath) {
-    // Dev: luôn tải bản mới để sửa file là thấy ngay.
-    // Production: HTML/CSS/JS/dữ liệu kiểm tra lại mỗi lần (ETag → 304 nếu không đổi); ảnh cache 1 ngày.
-    const isImage = /\.(jpe?g|png|webp|gif|svg|ico)$/i.test(filePath);
-    res.set('Cache-Control', env.isProd && isImage ? 'public, max-age=86400' : 'no-cache');
+    // File Vite build có mã hash trong tên (dist/assets/*) → cache vĩnh viễn.
+    // Còn lại (index.html, trang admin) luôn kiểm tra bản mới.
+    const immutable = filePath.startsWith(FRONTEND_DIR) && filePath.includes(HASHED);
+    res.set('Cache-Control', immutable ? 'public, max-age=31536000, immutable' : 'no-cache');
   },
 };
-app.use('/admin', express.static(ADMIN_DIR, staticOpts));
+app.use('/admin', express.static(ADMIN_DIR, { ...staticOpts, index: 'index.html' }));
 app.use(express.static(FRONTEND_DIR, staticOpts));
 app.get('/admin/*', (req, res) => res.sendFile(path.join(ADMIN_DIR, 'index.html')));
+
+// Vue Router (history mode): /about, /projects/passbee, /cv… đều trả về index.html.
+// Đường dẫn có đuôi file (vd /assets/x.js bị thiếu) → 404 thật.
+app.get('*', (req, res, next) => {
+  if (path.extname(req.path) || !fs.existsSync(INDEX_HTML)) return next();
+  res.set('Cache-Control', 'no-cache').sendFile(INDEX_HTML);
+});
 
 app.use(notFound);
 app.use(errorHandler);

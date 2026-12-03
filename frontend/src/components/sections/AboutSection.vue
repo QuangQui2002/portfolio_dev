@@ -1,0 +1,68 @@
+<script setup>
+import { computed } from 'vue';
+import { state, profile } from '@/store.js';
+import SectionHead from '@/components/SectionHead.vue';
+
+const P = profile;
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
+// Tô đậm vài cụm từ khoá trong đoạn giới thiệu
+const summaryHtml = computed(() => esc(P.value.summary).replace(/(Full-Stack|Node\.js, Express\.js, MySQL)/g, '<strong>$1</strong>'));
+
+const info = computed(() =>
+  [
+    { icon: 'fa-solid fa-user-tie', label: 'vị trí', value: P.value.title },
+    { icon: 'fa-solid fa-compass', label: 'định hướng', value: P.value.orientation },
+    { icon: 'fa-solid fa-phone', label: 'điện thoại', value: P.value.phone, href: `tel:${P.value.phone.replace(/\s/g, '')}` },
+    { icon: 'fa-solid fa-envelope', label: 'email', value: P.value.email, href: `mailto:${P.value.email}` },
+    { icon: 'fa-solid fa-location-dot', label: 'địa điểm', value: P.value.location },
+    P.value.birthday && { icon: 'fa-solid fa-cake-candles', label: 'ngày sinh', value: P.value.birthday },
+  ].filter(Boolean)
+);
+
+function yearsSince(ym) {
+  const [y, m] = ym.split('-').map(Number);
+  const now = new Date();
+  return Math.max(1, Math.floor((now.getFullYear() * 12 + now.getMonth() - (y * 12 + m - 1)) / 12));
+}
+
+const stats = computed(() => {
+  const D = state.data;
+  return [
+    { n: yearsSince(D.careerStart), suffix: '+', label: 'Năm kinh nghiệm', icon: 'fa-solid fa-briefcase' },
+    { n: D.github.repos, suffix: '', label: 'GitHub repositories', icon: 'fa-brands fa-github' },
+    { n: D.projects.length, suffix: '+', label: 'Dự án đã làm', icon: 'fa-solid fa-diagram-project' },
+    { n: D.skills.reduce((n, s) => n + s.items.length, 0), suffix: '', label: 'Công nghệ & công cụ', icon: 'fa-solid fa-microchip' },
+  ];
+});
+</script>
+
+<template>
+  <section id="about" class="section">
+    <div class="container">
+      <SectionHead index="01" title="Giới thiệu" code="about_me" />
+      <div class="about-grid">
+        <div v-reveal class="about-text">
+          <p class="lead" v-html="summaryHtml"></p>
+          <ul class="info-list">
+            <li v-for="i in info" :key="i.label">
+              <i :class="i.icon"></i>
+              <div>
+                <small>{{ i.label }}</small>
+                <a v-if="i.href" :href="i.href">{{ i.value }}</a>
+                <span v-else>{{ i.value }}</span>
+              </div>
+            </li>
+          </ul>
+        </div>
+        <div v-reveal class="stats" data-delay="1">
+          <div v-for="s in stats" :key="s.label" class="stat card">
+            <i class="stat-icon" :class="s.icon"></i>
+            <div class="stat-num"><span :data-count="s.n">0</span><sup>{{ s.suffix }}</sup></div>
+            <div class="stat-label">{{ s.label }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</template>

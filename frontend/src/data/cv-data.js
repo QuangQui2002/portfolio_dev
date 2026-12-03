@@ -1,15 +1,17 @@
 /* =====================================================================
  *  CV DATA — chỉ cần sửa file này để cập nhật nội dung website + CV PDF
  * ---------------------------------------------------------------------
- *  ẢNH (đặt tên file tuỳ ý — server tự quét khi chạy `npm run dev`):
- *   - Ảnh đại diện:  images/avatar/   (ưu tiên avatar.*, không có thì lấy ảnh đầu tiên)
- *   - Ảnh dự án:     images/projects/<folder>/   (mọi ảnh .jpg/.png/.webp trong thư mục)
+ *  ẢNH (đặt tên file tuỳ ý — Vite tự nhận, thêm ảnh khi đang `npm run dev` là thấy ngay):
+ *   - Ảnh đại diện:  src/assets/images/avatar/   (ưu tiên avatar.*, không có thì lấy ảnh đầu tiên)
+ *   - Ảnh dự án:     src/assets/images/projects/<folder>/   (mọi ảnh .jpg/.png/.webp trong thư mục)
  *     Chọn ảnh bìa:          cover: 'ten-file.png'
  *     Sắp thứ tự ảnh:        images: ['a.png', 'b.png']   (ảnh khác trong thư mục vẫn hiện, xếp sau)
  *     Muốn ẩn ảnh nào thì chuyển nó ra khỏi thư mục.
+ *
+ *  LINK RIÊNG CHO TỪNG DỰ ÁN:  /projects/<folder>   (vd /projects/passbee)
  * ===================================================================== */
 
-window.CV_DATA = {
+export default {
   profile: {
     name: 'Đào Lâm Quang Qui',
     shortName: 'Qui',
@@ -20,7 +22,7 @@ window.CV_DATA = {
     intro: 'Tôi thích tìm tòi, học hỏi và tập trung làm những thứ mình thích — biến ý tưởng thành sản phẩm chạy thật.',
     summary:
       'Software Engineer định hướng Full-Stack, đảm nhận phát triển hầu hết các ứng dụng website, từ giao diện đến backend (Node.js, Express.js, MySQL). Sử dụng các AI agent (Codex, Claude, Cursor, Antigravity…) xuyên suốt quy trình phát triển để làm nhanh hơn và chất lượng hơn. Chủ động tìm lỗi, đề xuất giải pháp cải thiện hệ thống và luôn sẵn sàng học hỏi công nghệ mới.',
-    avatar: 'images/avatar/avatar', // ảnh thật lấy từ thư mục images/avatar/ (xem chú thích đầu file)
+    avatar: '', // để trống = lấy ảnh trong src/assets/images/avatar/ (hoặc điền 1 URL ảnh đầy đủ)
     birthday: '02/10/2002',
     phone: '034 938 5176',
     email: 'dlquangqui@gmail.com',

@@ -1,7 +1,10 @@
 node_modules/
+dist/
 .env
 .env.*
 !.env.example
+# Cấu hình proxy cho `npm run dev:api` — không chứa bí mật
+!frontend/.env.api
 *.log
 .DS_Store
 Thumbs.db

@@ -1,27 +1,25 @@
 /* =====================================================================
- *  Đưa dữ liệu ban đầu từ frontend/data/cv-data.js lên Supabase
- *  + upload ảnh có sẵn trong frontend/images/ lên Storage.
+ *  Đưa dữ liệu ban đầu từ frontend/src/data/cv-data.js lên Supabase
+ *  + upload ảnh có sẵn trong frontend/src/assets/images/ lên Storage.
  *
  *    npm run seed          chỉ nạp khi các bảng còn trống
  *    npm run seed:force    XOÁ dữ liệu cũ (kinh nghiệm, học vấn, kỹ năng, dự án) rồi nạp lại
  * ===================================================================== */
 import fs from 'node:fs/promises';
 import path from 'node:path';
-import vm from 'node:vm';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { supabase, unwrap } from '../src/lib/supabase.js';
 import { uploadImage, removeImages } from '../src/services/storage.service.js';
 import { listImages, findAvatarFile } from '../src/lib/image-manifest.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const FRONTEND = path.resolve(__dirname, '../../frontend');
+const SRC = path.resolve(__dirname, '../../frontend/src');
+const IMAGES = path.join(SRC, 'assets/images');
 const FORCE = process.argv.includes('--force');
 
 async function loadCvData() {
-  const code = await fs.readFile(path.join(FRONTEND, 'data/cv-data.js'), 'utf8');
-  const sandbox = { window: {} };
-  vm.runInNewContext(code, sandbox);
-  return sandbox.window.CV_DATA;
+  const { default: data } = await import(pathToFileURL(path.join(SRC, 'data/cv-data.js')).href);
+  return data;
 }
 
 /** Ảnh của 1 dự án theo đúng thứ tự website hiển thị: cover → images (cv-data.js) → phần còn lại */
@@ -44,11 +42,11 @@ async function main() {
   console.log(`→ Nạp dữ liệu cho: ${P.name}${FORCE ? ' (--force)' : ''}`);
 
   /* ---------- Profile ---------- */
-  const avatarFile = await findAvatarFile(path.join(FRONTEND, 'images/avatar'));
+  const avatarFile = await findAvatarFile(path.join(IMAGES, 'avatar'));
   const current = unwrap(await supabase.from('profile').select('avatar_path').eq('id', 1).maybeSingle());
   let avatar = {};
   if (avatarFile && (FORCE || !current?.avatar_path)) {
-    const buf = await fs.readFile(path.join(FRONTEND, 'images/avatar', avatarFile));
+    const buf = await fs.readFile(path.join(IMAGES, 'avatar', avatarFile));
     const up = await uploadImage(buf, 'avatar');
     if (current?.avatar_path) await removeImages([current.avatar_path]);
     avatar = { avatar_url: up.url, avatar_path: up.path };
@@ -124,7 +122,7 @@ async function main() {
         .select()
         .single()
     );
-    const dir = path.join(FRONTEND, 'images/projects', p.folder);
+    const dir = path.join(IMAGES, 'projects', p.folder);
     const files = await projectFiles(p, dir);
     const imgs = [];
     for (const [k, f] of files.entries()) {

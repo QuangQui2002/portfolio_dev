@@ -65,6 +65,9 @@ body.no-scroll { overflow: hidden; }
 
 a { color: inherit; text-decoration: none; }
 img { max-width: 100%; display: block; }
+/* "Tải PDF" (html2canvas) đo vị trí chữ bằng 1 ảnh 1px trong <div> gắn thẳng vào <body>.
+   Ảnh đó phải nằm cùng dòng với chữ, nếu không mọi chữ trong PDF bị vẽ lệch xuống. */
+body > div > img { display: inline; }
 button { font: inherit; color: inherit; cursor: pointer; }
 .mono { font-family: var(--mono); }
 
