@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Đào Lâm Quang Qui — Software Engineer</title>
+  <meta name="description" content="CV & Portfolio của Đào Lâm Quang Qui — Software Engineer, Full-Stack Developer." />
+  <meta name="theme-color" content="#132036" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f1724'/%3E%3Ctext x='50%25' y='56%25' text-anchor='middle' dominant-baseline='middle' font-family='monospace' font-weight='700' font-size='28' fill='%237dd3fc'%3EQ%3C/text%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <link rel="stylesheet" href="assets/css/style.css" />
+  <link rel="stylesheet" href="assets/css/cv-sheet.css" />
+</head>
+<body>
+  <!-- ===== Preloader: boot sequence ===== -->
+  <div id="preloader" aria-hidden="true">
+    <div class="boot">
+      <div class="boot-head"><span></span><span></span><span></span><em>qui@portfolio: ~</em></div>
+      <pre class="boot-body" id="bootLog"></pre>
+      <div class="boot-bar"><i id="bootBar"></i></div>
+    </div>
+  </div>
+
+  <div class="scroll-progress" id="scrollProgress"></div>
+  <div class="cursor-glow" id="cursorGlow"></div>
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <!-- ===== Header ===== -->
+  <header class="nav" id="nav">
+    <a href="#home" class="brand" aria-label="Trang chủ">
+      <span class="brand-mark">&lt;Q/&gt;</span>
+      <span class="brand-text">quangqui<b>.dev</b></span>
+    </a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#about" data-nav>Giới thiệu</a>
+      <a href="#journey" data-nav>Học vấn &amp; Kinh nghiệm</a>
+      <a href="#skills" data-nav>Kỹ năng</a>
+      <a href="#projects" data-nav>Dự án</a>
+      <a href="#contact" data-nav>Liên hệ</a>
+    </nav>
+    <div class="nav-actions">
+      <button class="btn btn-primary btn-sm" data-open-cv>
+        <i class="fa-solid fa-file-arrow-down"></i><span>Xuất CV</span>
+      </button>
+      <button class="nav-toggle" id="navToggle" aria-label="Mở menu"><span></span><span></span><span></span></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== Hero ===== -->
+    <section class="hero" id="home">
+      <div class="container hero-inner">
+        <div class="hero-text">
+          <div class="hero-tag reveal"><span class="dot"></span><code>&lt;hello world /&gt;</code> Sẵn sàng cho cơ hội mới</div>
+          <h1 class="hero-name reveal" data-delay="1">
+            <span class="hi">Xin chào, tôi là</span>
+            <span class="glitch" id="heroName" data-text=""></span>
+          </h1>
+          <div class="hero-role reveal" data-delay="2">
+            <span class="mono prompt">&gt;</span>
+            <span id="typed"></span><span class="caret">_</span>
+          </div>
+          <p class="hero-intro reveal" data-delay="3" id="heroIntro"></p>
+          <div class="hero-cta reveal" data-delay="4">
+            <button class="btn btn-primary" data-open-cv><i class="fa-solid fa-file-pdf"></i> Xuất CV PDF</button>
+            <a class="btn btn-ghost" href="#projects"><i class="fa-solid fa-code"></i> Xem dự án</a>
+          </div>
+          <div class="hero-socials reveal" data-delay="5" id="heroSocials"></div>
+        </div>
+
+        <div class="hero-visual reveal" data-delay="2">
+          <div class="avatar-orbit">
+            <div class="ring ring-1"></div>
+            <div class="ring ring-2"></div>
+            <div class="avatar-frame tilt" data-tilt>
+              <img id="heroAvatar" alt="Ảnh đại diện" />
+              <div class="avatar-scan"></div>
+            </div>
+            <div class="orbit" id="orbit"></div>
+          </div>
+          <div class="code-card tilt" data-tilt>
+            <div class="code-head"><span></span><span></span><span></span><em>developer.js</em></div>
+            <pre class="code-body" id="codeCard"></pre>
+          </div>
+        </div>
+      </div>
+      <a href="#about" class="scroll-hint" aria-label="Cuộn xuống"><span></span></a>
+    </section>
+
+    <!-- ===== About ===== -->
+    <section class="section" id="about">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-index">01</span>
+          <h2>Giới thiệu <span class="mono">// about_me</span></h2>
+          <div class="section-line"></div>
+        </div>
+
+        <div class="about-grid">
+          <div class="about-text reveal">
+            <p class="lead" id="aboutSummary"></p>
+            <ul class="info-list" id="infoList"></ul>
+          </div>
+          <div class="stats reveal" data-delay="1" id="stats"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Education & Experience ===== -->
+    <section class="section" id="journey">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-index">02</span>
+          <h2>Học vấn &amp; Kinh nghiệm <span class="mono">// journey</span></h2>
+          <div class="section-line"></div>
+        </div>
+
+        <div class="journey-grid">
+          <div class="journey-col">
+            <h3 class="col-title reveal"><i class="fa-solid fa-briefcase"></i> Kinh nghiệm làm việc</h3>
+            <div class="timeline" id="expTimeline"><div class="timeline-line"><i></i></div></div>
+          </div>
+          <div class="journey-col">
+            <h3 class="col-title reveal"><i class="fa-solid fa-graduation-cap"></i> Học vấn</h3>
+            <div class="timeline" id="eduTimeline"><div class="timeline-line"><i></i></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Skills ===== -->
+    <section class="section" id="skills">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-index">03</span>
+          <h2>Kỹ năng chuyên môn <span class="mono">// tech_stack</span></h2>
+          <div class="section-line"></div>
+        </div>
+        <div class="skills-grid" id="skillsGrid"></div>
+      </div>
+      <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee"></div></div>
+    </section>
+
+    <!-- ===== Projects ===== -->
+    <section class="section" id="projects">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-index">04</span>
+          <h2>Dự án <span class="mono">// projects</span></h2>
+          <div class="section-line"></div>
+        </div>
+        <div class="filters reveal" id="filters"></div>
+        <div class="projects-grid" id="projectsGrid"></div>
+        <div class="projects-more reveal">
+          <a class="btn btn-ghost" id="githubMore" target="_blank" rel="noopener">
+            <i class="fa-brands fa-github"></i> Xem tất cả repositories trên GitHub
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Contact ===== -->
+    <section class="section" id="contact">
+      <div class="container">
+        <div class="section-head reveal">
+          <span class="section-index">05</span>
+          <h2>Liên hệ <span class="mono">// contact</span></h2>
+          <div class="section-line"></div>
+        </div>
+
+        <div class="contact-grid">
+          <div class="contact-cards reveal" id="contactCards"></div>
+          <form class="terminal-form reveal" data-delay="1" id="contactForm">
+            <div class="code-head"><span></span><span></span><span></span><em>send_message.sh</em></div>
+            <div class="form-body">
+              <label><span class="mono">$ name</span><input name="name" required placeholder="Họ và tên của bạn" /></label>
+              <label><span class="mono">$ email</span><input name="email" type="email" required placeholder="email@domain.com" /></label>
+              <label><span class="mono">$ message</span><textarea name="message" rows="5" required placeholder="Nội dung bạn muốn trao đổi..."></textarea></label>
+              <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
+              <button class="btn btn-primary" type="submit"><i class="fa-solid fa-paper-plane"></i> Gửi tin nhắn</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span class="mono">&lt;/&gt; với <i class="fa-solid fa-heart"></i> &amp; nhiều ☕</span>
+      <span id="copyright"></span>
+    </div>
+  </footer>
+
+  <button class="to-top" id="toTop" aria-label="Lên đầu trang"><i class="fa-solid fa-arrow-up"></i></button>
+
+  <!-- ===== Project modal ===== -->
+  <div class="modal" id="projectModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="pmTitle">
+      <button class="modal-close" data-close aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button>
+      <div class="gallery">
+        <div class="gallery-stage" id="pmStage"></div>
+        <button class="gallery-nav prev" id="pmPrev" aria-label="Ảnh trước"><i class="fa-solid fa-chevron-left"></i></button>
+        <button class="gallery-nav next" id="pmNext" aria-label="Ảnh sau"><i class="fa-solid fa-chevron-right"></i></button>
+        <div class="gallery-count mono" id="pmCount"></div>
+        <div class="gallery-thumbs" id="pmThumbs"></div>
+      </div>
+      <div class="modal-info">
+        <span class="mono pm-lang" id="pmLang"></span>
+        <h3 id="pmTitle"></h3>
+        <p id="pmDesc"></p>
+        <h4>Điểm nổi bật</h4>
+        <ul id="pmHighlights"></ul>
+        <h4>Công nghệ</h4>
+        <div class="tags" id="pmTech"></div>
+        <div class="modal-actions" id="pmLinks"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== CV preview modal (A4 sheet used for PDF export) ===== -->
+  <div class="modal cv-modal" id="cvModal" aria-hidden="true">
+    <div class="modal-backdrop" data-close></div>
+    <div class="cv-toolbar">
+      <div class="cv-toolbar-title"><i class="fa-solid fa-file-lines"></i> Xem trước CV <span class="mono">A4</span></div>
+      <div class="cv-toolbar-actions">
+        <button class="btn btn-primary btn-sm" id="downloadPdf"><i class="fa-solid fa-download"></i> Tải PDF</button>
+        <button class="btn btn-ghost btn-sm" id="printPdf" title="In hoặc chọn 'Lưu dưới dạng PDF' — chữ sắc nét, có thể copy"><i class="fa-solid fa-print"></i> In / Lưu PDF</button>
+        <button class="modal-close static" data-close aria-label="Đóng"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+    </div>
+    <div class="cv-scroll">
+      <div class="cv-scale" id="cvScale">
+        <article class="cv-sheet" id="cvSheet"></article>
+      </div>
+    </div>
+    <div class="cv-loading" id="cvLoading"><div class="spinner"></div><span class="mono">Đang tạo PDF...</span></div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
+  <script src="assets/js/config.js"></script>
+  <script src="data/cv-data.js"></script>
+  <script src="data/image-manifest.js"></script>
+  <script src="assets/js/images.js"></script>
+  <script src="assets/js/effects.js"></script>
+  <script src="assets/js/cv-pdf.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

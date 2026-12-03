@@ -1,0 +1,257 @@
+/* =====================================================================
+ *  CV SHEET — tờ A4 (794 × 1123 px @96dpi) dùng để xuất PDF
+ *  Chỉ dùng CSS đơn giản để html2canvas render chính xác.
+ * ===================================================================== */
+.cv-sheet {
+  --cv-ink: #16202e;
+  --cv-soft: #475569;
+  --cv-muted: #7b8798;
+  --cv-accent: #0c8fd1;
+  --cv-accent-2: #38bdf8;
+  --cv-tint: #eef7fd;
+  --cv-line: #d6e7f3;
+  --cv-side: 262px;
+
+  width: 794px;
+  min-height: 1120px;
+  margin: 0 auto;
+  position: relative;
+  font-family: 'Be Vietnam Pro', Arial, sans-serif;
+  font-size: 11.5px;
+  line-height: 1.55;
+  color: var(--cv-ink);
+  background: linear-gradient(90deg, var(--cv-tint) 0, var(--cv-tint) var(--cv-side), #ffffff var(--cv-side), #ffffff 100%);
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+  overflow: hidden;
+}
+.cv-sheet * { box-sizing: border-box; }
+
+/* ---------- Header ---------- */
+.cv-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  padding: 24px 40px 24px 34px;
+  color: #fff;
+  background: linear-gradient(115deg, #121a27 0%, #1b2a3e 48%, #2a5f86 82%, #4fb3e6 100%);
+  overflow: hidden;
+}
+.cv-header::before {
+  content: '';
+  position: absolute;
+  right: -80px;
+  top: -120px;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  border: 1px solid rgba(186, 230, 253, 0.25);
+}
+.cv-header::after {
+  content: '';
+  position: absolute;
+  right: 40px;
+  bottom: -150px;
+  width: 260px;
+  height: 260px;
+  border-radius: 50%;
+  border: 1px solid rgba(186, 230, 253, 0.18);
+}
+.cv-avatar {
+  position: relative;
+  z-index: 1;
+  flex: none;
+  width: 172px;
+  height: 172px;
+  border-radius: 50%;
+  padding: 5px;
+  background: linear-gradient(140deg, #bae6fd, #38bdf8 60%, #1e3a5f);
+}
+.cv-avatar img,
+.cv-avatar .cv-initials {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #121a27;
+  background: #1b2a3e;
+}
+.cv-initials {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+  font-weight: 800;
+  color: #bae6fd;
+}
+.cv-id { position: relative; z-index: 1; min-width: 0; }
+.cv-name {
+  margin: 0;
+  font-size: 31px;
+  line-height: 1.15;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+.cv-title {
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: #bae6fd;
+}
+.cv-title span { color: #e0f2fe; font-weight: 400; }
+.cv-tagline {
+  margin-top: 10px;
+  max-width: 430px;
+  font-size: 11.5px;
+  color: #cbd8e6;
+  line-height: 1.55;
+}
+.cv-code {
+  display: inline-block;
+  margin-top: 12px;
+  font-family: 'JetBrains Mono', Consolas, monospace;
+  font-size: 10px;
+  color: #7dd3fc;
+  padding: 3px 8px;
+  border: 1px solid rgba(125, 211, 252, 0.45);
+  border-radius: 5px;
+}
+
+/* ---------- Body ---------- */
+.cv-body { display: flex; align-items: stretch; }
+.cv-side { width: var(--cv-side); flex: none; padding: 26px 22px 30px 30px; }
+.cv-main { flex: 1; padding: 26px 38px 52px 30px; min-width: 0; }
+
+.cv-block { margin-bottom: 18px; }
+.cv-block:last-child { margin-bottom: 0; }
+.cv-block-head {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-bottom: 12px;
+}
+.cv-block-head .ico {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 7px;
+  font-size: 11px;
+  color: #ffffff;
+  background: linear-gradient(140deg, #38bdf8, #1e4f73);
+}
+.cv-block-head h3 {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+  color: #16202e;
+}
+.cv-block-head .rule { flex: 1; height: 2px; background: linear-gradient(90deg, #7dd3fc, rgba(125, 211, 252, 0)); }
+
+/* Contact list */
+.cv-contact { list-style: none; margin: 0; padding: 0; }
+.cv-contact li { display: flex; align-items: flex-start; gap: 9px; margin-bottom: 7px; font-size: 10.8px; color: var(--cv-ink); word-break: break-word; }
+.cv-contact i { width: 14px; flex: none; text-align: center; margin-top: 2px; color: var(--cv-accent); font-size: 11px; }
+.cv-contact b { display: block; font-weight: 600; color: var(--cv-ink); font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.8px; }
+
+/* Skills */
+/* Mỗi nhóm: tên nhóm + 1 dòng kỹ năng cách nhau bằng dấu chấm giữa */
+.cv-skill { margin-bottom: 8px; padding-left: 11px; border-left: 2px solid #bfe3f7; }
+.cv-skill:last-child { margin-bottom: 0; }
+.cv-skill-name {
+  font-weight: 700;
+  font-size: 9.5px;
+  letter-spacing: 0.8px;
+  text-transform: uppercase;
+  color: var(--cv-accent);
+  margin-bottom: 1px;
+}
+.cv-skill-items { font-size: 10.8px; line-height: 1.5; color: var(--cv-ink); }
+.cv-skill-items span { white-space: nowrap; } /* chỉ xuống dòng giữa các kỹ năng */
+.cv-skill-items .sep { font-style: normal; color: #38bdf8; margin: 0 1px; font-weight: 700; }
+
+/* Education (sidebar) */
+.cv-edu { margin-bottom: 12px; padding-left: 11px; border-left: 2px solid #7dd3fc; break-inside: avoid; }
+.cv-edu-period { font-size: 10px; font-weight: 600; color: var(--cv-accent); }
+.cv-edu-school { font-weight: 700; font-size: 11.5px; color: var(--cv-ink); line-height: 1.35; margin-top: 1px; }
+.cv-edu-major { font-size: 10.5px; color: var(--cv-soft); }
+
+/* Summary */
+.cv-summary { margin: 0; color: var(--cv-soft); font-size: 11.5px; text-align: justify; }
+
+/* Experience */
+.cv-item { position: relative; padding-left: 18px; margin-bottom: 15px; }
+.cv-item:last-child { margin-bottom: 0; }
+.cv-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 5px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 2px solid var(--cv-accent-2);
+  background: #ffffff;
+}
+.cv-item::after {
+  content: '';
+  position: absolute;
+  left: 5.5px;
+  top: 17px;
+  bottom: -13px;
+  width: 1px;
+  background: var(--cv-line);
+}
+.cv-item:last-child::after { display: none; }
+.cv-item-top { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.cv-item-role { font-weight: 800; font-size: 12.5px; color: var(--cv-ink); }
+.cv-item-period {
+  flex: none;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--cv-accent);
+  background: var(--cv-tint);
+  border: 1px solid #cde6f6;
+  padding: 1px 8px;
+  border-radius: 10px;
+}
+.cv-item-sub { font-size: 11px; color: var(--cv-muted); margin-top: 1px; }
+.cv-item ul { margin: 6px 0 0; padding: 0; list-style: none; }
+.cv-item li { position: relative; padding-left: 13px; margin: 2px 0; color: var(--cv-soft); }
+.cv-item li::before { content: ''; position: absolute; left: 1px; top: 7px; width: 5px; height: 5px; border-radius: 1px; background: var(--cv-accent-2); }
+
+/* Projects */
+.cv-projects { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.cv-project {
+  padding: 10px 12px;
+  border: 1px solid var(--cv-line);
+  border-radius: 8px;
+  background: #fbfdff;
+  border-top: 3px solid var(--cv-accent-2);
+}
+.cv-project-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.cv-project-name { font-weight: 800; font-size: 11.5px; color: var(--cv-ink); }
+.cv-project-lang { font-size: 9.5px; color: var(--cv-accent); font-weight: 600; white-space: nowrap; }
+.cv-project-desc { margin: 3px 0 5px; font-size: 10.5px; color: var(--cv-soft); line-height: 1.45; }
+.cv-project-link { display: inline-block; font-size: 9.5px; color: var(--cv-muted); text-decoration: none; }
+.cv-project-link i { color: var(--cv-accent); margin-right: 3px; }
+
+.cv-footer {
+  position: absolute;
+  left: var(--cv-side);
+  right: 0;
+  bottom: 0;
+  padding: 10px 38px 14px 30px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 9.5px;
+  color: #9aa6b5;
+}
+.cv-footer b { color: var(--cv-accent); font-weight: 600; }

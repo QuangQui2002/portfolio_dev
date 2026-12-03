@@ -1,0 +1,25 @@
+# Render Blueprint — deploy 1 Web Service chạy Express
+# Express phục vụ: trang CV (/), API (/api) và trang quản trị (/admin)
+#
+# Mặc định DATA_SOURCE=static: dùng dữ liệu tĩnh trong frontend/data/cv-data.js,
+# KHÔNG cần Supabase. Khi muốn bật Supabase + trang /admin (vd cho khách hàng):
+#   Dashboard → Environment: đổi DATA_SOURCE=supabase và thêm
+#   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ADMIN_USERNAME, ADMIN_PASSWORD, JWT_SECRET
+#   (xem README.md, mục "Bật Supabase").
+services:
+  - type: web
+    name: portfolio-qui
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --prefix backend
+    startCommand: npm start --prefix backend
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATA_SOURCE
+        value: static
