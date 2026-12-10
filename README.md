@@ -121,7 +121,7 @@ Bấm **Xuất CV** trên website để xem trước tờ A4, rồi chọn:
 4. Mỗi lần push lên GitHub, Render tự deploy lại.
 
 > [!NOTE]
-> Gói Free của Render tự "ngủ" sau 15 phút không có truy cập. Lần mở đầu tiên sau đó mất khoảng 30–60 giây.
+> Gói Free của Render tự "ngủ" sau 15 phút không có truy cập. Server tự gọi `/api/ping` mỗi 13 phút để luôn thức (tắt bằng `KEEP_ALIVE=false`).
 
 <details>
 <summary><b>Chỉ cần bản tĩnh? Deploy lên Vercel</b></summary>

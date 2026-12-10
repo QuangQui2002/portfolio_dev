@@ -6,6 +6,7 @@ import compression from 'compression';
 import { env, assertSupabaseEnv, assertAdminEnv } from './config/env.js';
 import fs from 'node:fs';
 import { errorHandler, notFound } from './middleware/error.js';
+import { startKeepAlive } from './lib/keep-alive.js';
 
 // Chỉ nạp code Supabase/admin khi bật DATA_SOURCE=supabase
 if (env.useSupabase) {
@@ -71,6 +72,8 @@ if (env.corsOrigins.length) {
 app.use(express.json({ limit: '200kb' }));
 
 /* ---------- API ---------- */
+// Siêu nhẹ, không đụng database: dùng để giữ server không ngủ (keep-alive, cron-job.org, UptimeRobot…)
+app.get('/api/ping', (req, res) => res.set('Cache-Control', 'no-store').type('text').send('pong'));
 app.get('/api/health', (req, res) => res.json({ ok: true, dataSource: env.dataSource, time: new Date().toISOString() }));
 
 if (env.useSupabase) {
@@ -137,6 +140,7 @@ const server = app.listen(env.port, () => {
   console.log(`✔ Server chạy tại http://localhost:${env.port}  [dữ liệu: ${env.dataSource}]`);
   console.log(`  • Trang CV:    http://localhost:${env.port}/`);
   console.log(`  • Trang admin: http://localhost:${env.port}/admin${env.useSupabase ? '' : '  (đang tắt — đặt DATA_SOURCE=supabase để bật)'}`);
+  startKeepAlive();
   if (!env.isProd) console.log('  (Ctrl + C để dừng)');
 });
 
