@@ -24,3 +24,9 @@ services:
         value: "22"
       - key: DATA_SOURCE
         value: static
+      # Tính năng tuỳ chọn — thêm trong Dashboard → Environment khi cần (xem backend/.env.example):
+      #   SITE_URL                               địa chỉ website (cho sitemap, ảnh xem trước link, đăng nhập GitHub)
+      #   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID   báo tin nhắn / yêu cầu báo giá qua Telegram
+      #   RESEND_API_KEY, CONTACT_TO_EMAIL       báo qua email
+      #   ANTHROPIC_API_KEY                      bật chatbot "Hỏi về mình"
+      #   GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET sổ lưu bút (cần DATA_SOURCE=supabase)

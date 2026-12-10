@@ -118,6 +118,14 @@ async function main() {
           in_cv: p.inCV !== false,
           is_visible: true,
           sort_order: i,
+          role: p.role || '',
+          duration: p.duration || '',
+          team: p.team || '',
+          problem: p.problem || '',
+          solution: p.solution || '',
+          challenges: p.challenges || [],
+          results: p.results || [],
+          lessons: p.lessons || [],
         })
         .select()
         .single()

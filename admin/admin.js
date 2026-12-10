@@ -97,6 +97,26 @@ const FIELDS = {
     { key: 'demo', label: 'Link demo', type: 'url', placeholder: 'https://...' },
     { key: 'in_cv', label: 'Đưa vào CV PDF', type: 'bool' },
     { key: 'is_visible', label: 'Hiển thị trên website', type: 'bool' },
+    // Trang case study /projects/<slug>
+    { key: 'role', label: 'Vai trò của bạn', placeholder: 'Full-Stack Developer (làm một mình)' },
+    { key: 'duration', label: 'Thời gian', placeholder: '3 tháng · 2024' },
+    { key: 'team', label: 'Quy mô nhóm', placeholder: '1 người / 3 người' },
+    { key: 'problem', label: 'Bài toán', type: 'textarea', wide: true, rows: 3, hint: 'Khách hàng / người dùng gặp vấn đề gì?' },
+    { key: 'solution', label: 'Giải pháp & kiến trúc', type: 'textarea', wide: true, rows: 3 },
+    { key: 'challenges', label: 'Khó khăn & cách xử lý', type: 'list', wide: true, rows: 3, hint: 'Mỗi dòng: Khó khăn — Cách giải quyết' },
+    { key: 'results', label: 'Kết quả', type: 'list', rows: 3, hint: 'Mỗi dòng một kết quả (nên có số liệu)' },
+    { key: 'lessons', label: 'Bài học rút ra', type: 'list', rows: 3, hint: 'Mỗi dòng một ý' },
+  ],
+  posts: [
+    { key: 'title', label: 'Tiêu đề', required: true, wide: true },
+    { key: 'summary', label: 'Tóm tắt', type: 'textarea', wide: true, rows: 2, hint: 'Hiện ở danh sách bài viết và khi chia sẻ link' },
+    { key: 'content', label: 'Nội dung (Markdown)', type: 'textarea', wide: true, rows: 16, hint: '## Tiêu đề, **đậm**, `code`, ```khối code```, [link](https://...)' },
+    { key: 'tags', label: 'Thẻ', type: 'list', rows: 3, hint: 'Mỗi dòng một thẻ' },
+    { key: 'slug', label: 'Slug (đường dẫn)', placeholder: 'tự tạo từ tiêu đề', hint: '/blog/<slug>' },
+    { key: 'cover', label: 'Ảnh bìa (URL)', type: 'url', placeholder: 'https://...' },
+    { key: 'lang', label: 'Ngôn ngữ (vi / en)', placeholder: 'vi' },
+    { key: 'published_at', label: 'Ngày đăng', placeholder: 'YYYY-MM-DD (bỏ trống = hôm nay)' },
+    { key: 'published', label: 'Đăng công khai', type: 'bool' },
   ],
 };
 
@@ -104,7 +124,11 @@ const DEFAULTS = {
   experiences: { role: '', company: '', period: '', is_current: false, points: '' },
   educations: { school: '', major: '', period: '', is_current: false },
   skills: { name: '', icon: 'fa-solid fa-code', description: '', items: '' },
-  projects: { name: '', language: '', description: '', highlights: '', tech: '', slug: '', github: '', demo: '', in_cv: true, is_visible: true },
+  projects: {
+    name: '', language: '', description: '', highlights: '', tech: '', slug: '', github: '', demo: '', in_cv: true, is_visible: true,
+    role: '', duration: '', team: '', problem: '', solution: '', challenges: '', results: '', lessons: '',
+  },
+  posts: { title: '', summary: '', content: '', tags: '', slug: '', cover: '', lang: 'vi', published_at: '', published: false },
 };
 
 /** Chuyển 1 bản ghi thành model của form (mảng → nhiều dòng) */
@@ -113,6 +137,7 @@ function toModel(resource, row) {
   for (const f of FIELDS[resource]) {
     if (row && f.key in row) m[f.key] = f.type === 'list' ? listToText(row[f.key]) : row[f.key] ?? '';
   }
+  if (resource === 'posts' && m.published_at) m.published_at = String(m.published_at).slice(0, 10);
   return m;
 }
 
@@ -195,11 +220,17 @@ const LoginView = {
 const DashboardView = {
   setup() {
     const stats = ref(null);
+    const an = ref(null);
+    const days = ref(30);
+    const loadAnalytics = async () => (an.value = await attempt(() => api(`/admin/analytics?days=${days.value}`)));
     onMounted(async () => {
       stats.value = await attempt(() => api('/admin/stats'));
       if (stats.value) store.unread = stats.value.unread;
+      loadAnalytics();
     });
-    return { stats };
+    watch(days, loadAnalytics);
+    const maxDaily = computed(() => Math.max(1, ...(an.value?.daily || []).map((d) => d.count)));
+    return { stats, an, days, maxDaily };
   },
   template: `
     <div>
@@ -208,9 +239,31 @@ const DashboardView = {
       </div>
       <div class="stats" v-if="stats">
         <div class="stat"><b>{{ stats.projects }}</b><span>Dự án</span></div>
-        <div class="stat"><b>{{ stats.images }}</b><span>Ảnh dự án</span></div>
-        <div class="stat"><b>{{ stats.messages }}</b><span>Tin nhắn</span></div>
-        <div class="stat"><b>{{ stats.unread }}</b><span>Tin nhắn chưa đọc</span></div>
+        <div class="stat"><b>{{ stats.posts }}</b><span>Bài viết</span></div>
+        <div class="stat"><b>{{ stats.messages }}</b><span>Tin nhắn ({{ stats.unread }} chưa đọc)</span></div>
+        <div class="stat"><b>{{ stats.guestbook }}</b><span>Lời nhắn sổ lưu bút</span></div>
+      </div>
+
+      <div class="panel" v-if="an">
+        <h2><i class="fa-solid fa-chart-line"></i> Thống kê truy cập
+          <select v-model.number="days" class="mini-select">
+            <option :value="7">7 ngày</option><option :value="30">30 ngày</option><option :value="90">90 ngày</option>
+          </select>
+        </h2>
+        <div class="stats">
+          <div class="stat"><b>{{ an.totals.views }}</b><span>Lượt xem trang</span></div>
+          <div class="stat"><b>{{ an.totals.cvDownloads }}</b><span>Lượt tải CV PDF</span></div>
+          <div class="stat"><b>{{ an.totals.cvPrints }}</b><span>Lượt in / lưu CV</span></div>
+          <div class="stat"><b>{{ an.totals.chats }}</b><span>Câu hỏi chatbot</span></div>
+        </div>
+        <div class="bars" :title="'Lượt xem mỗi ngày'">
+          <div v-for="d in an.daily" :key="d.date" class="bar" :style="{ height: (d.count / maxDaily * 100) + '%' }" :title="d.date + ': ' + d.count"></div>
+        </div>
+        <div class="tops">
+          <div><h3>Trang xem nhiều</h3><ol><li v-for="t in an.topPages" :key="t.key"><span class="mono">{{ t.key }}</span><b>{{ t.count }}</b></li></ol><p v-if="!an.topPages.length" class="muted">Chưa có dữ liệu</p></div>
+          <div><h3>Dự án được xem</h3><ol><li v-for="t in an.topProjects" :key="t.key"><span class="mono">{{ t.key }}</span><b>{{ t.count }}</b></li></ol><p v-if="!an.topProjects.length" class="muted">Chưa có dữ liệu</p></div>
+          <div><h3>Đến từ</h3><ol><li v-for="t in an.topReferrers" :key="t.key"><span class="mono">{{ t.key }}</span><b>{{ t.count }}</b></li></ol><p v-if="!an.topReferrers.length" class="muted">Chưa có dữ liệu</p></div>
+        </div>
       </div>
       <div class="panel">
         <h2><i class="fa-solid fa-lightbulb"></i> Hướng dẫn nhanh</h2>
@@ -615,8 +668,9 @@ const MessagesView = {
     }
     const when = (s) => new Date(s).toLocaleString('vi-VN');
     const reply = (m) => `mailto:${m.email}?subject=${encodeURIComponent('Re: Liên hệ từ portfolio')}`;
+    const META_LABELS = { company: 'Công ty', service: 'Dịch vụ', budget: 'Ngân sách', timeline: 'Thời gian', phone: 'Điện thoại' };
     onMounted(load);
-    return { items, loading, toggle, remove, when, reply };
+    return { items, loading, toggle, remove, when, reply, META_LABELS };
   },
   template: `
     <div>
@@ -627,14 +681,62 @@ const MessagesView = {
         <div class="msg" v-for="m in items" :key="m.id" :class="{ unread: !m.is_read }">
           <div class="msg-head">
             <b>{{ m.name }}</b> <span class="mono" style="color:var(--sky-300);font-size:13px">{{ m.email }}</span>
+            <span v-if="m.type === 'quote'" class="chip warn">báo giá</span>
             <span v-if="!m.is_read" class="chip ok">mới</span>
             <span class="when">{{ when(m.created_at) }}</span>
+          </div>
+          <div v-if="m.meta && Object.keys(m.meta).length" class="msg-meta">
+            <span v-for="(v, k) in m.meta" :key="k"><small>{{ META_LABELS[k] || k }}</small> {{ v }}</span>
           </div>
           <div class="msg-body">{{ m.message }}</div>
           <div class="msg-actions">
             <a class="btn btn-sm" :href="reply(m)"><i class="fa-solid fa-reply"></i> Trả lời</a>
             <button class="btn btn-sm" @click="toggle(m)"><i class="fa-solid" :class="m.is_read ? 'fa-envelope' : 'fa-envelope-open'"></i> {{ m.is_read ? 'Đánh dấu chưa đọc' : 'Đánh dấu đã đọc' }}</button>
             <button class="btn btn-sm btn-danger" @click="remove(m)"><i class="fa-solid fa-trash"></i> Xoá</button>
+          </div>
+        </div>
+      </div>
+    </div>`,
+};
+
+/* ---------- Sổ lưu bút ---------- */
+const GuestbookView = {
+  setup() {
+    const items = ref([]);
+    const loading = ref(true);
+    async function load() {
+      items.value = (await attempt(() => api('/admin/guestbook'))) || [];
+      loading.value = false;
+    }
+    async function toggle(g) {
+      const r = await attempt(() => api(`/admin/guestbook/${g.id}`, { method: 'PUT', body: { is_hidden: !g.is_hidden } }));
+      if (r) g.is_hidden = r.is_hidden;
+    }
+    async function remove(g) {
+      if (!confirm('Xoá lời nhắn này?')) return;
+      if ((await attempt(() => api(`/admin/guestbook/${g.id}`, { method: 'DELETE' }), 'Đã xoá')) !== undefined) load();
+    }
+    const when = (s) => new Date(s).toLocaleString('vi-VN');
+    onMounted(load);
+    return { items, loading, toggle, remove, when };
+  },
+  template: `
+    <div>
+      <div class="page-head"><div><h1>Sổ lưu bút</h1><p>Lời nhắn của khách (đăng nhập bằng GitHub). Ẩn hoặc xoá lời nhắn không phù hợp.</p></div></div>
+      <div v-if="loading" class="empty">Đang tải...</div>
+      <div v-else-if="!items.length" class="empty">Chưa có lời nhắn nào.</div>
+      <div v-else class="list">
+        <div class="msg" v-for="g in items" :key="g.id" :class="{ dim: g.is_hidden }">
+          <div class="msg-head">
+            <img :src="g.avatar" alt="" class="gb-avatar" />
+            <b>{{ g.name }}</b> <a class="mono" :href="'https://github.com/' + g.username" target="_blank" style="color:var(--sky-300);font-size:13px">@{{ g.username }}</a>
+            <span v-if="g.is_hidden" class="chip">đang ẩn</span>
+            <span class="when">{{ when(g.created_at) }}</span>
+          </div>
+          <div class="msg-body">{{ g.message }}</div>
+          <div class="msg-actions">
+            <button class="btn btn-sm" @click="toggle(g)"><i class="fa-solid" :class="g.is_hidden ? 'fa-eye' : 'fa-eye-slash'"></i> {{ g.is_hidden ? 'Hiện lại' : 'Ẩn' }}</button>
+            <button class="btn btn-sm btn-danger" @click="remove(g)"><i class="fa-solid fa-trash"></i> Xoá</button>
           </div>
         </div>
       </div>
@@ -651,17 +753,25 @@ const NAV = [
   { id: 'educations', label: 'Học vấn', icon: 'fa-solid fa-graduation-cap' },
   { id: 'skills', label: 'Kỹ năng', icon: 'fa-solid fa-layer-group' },
   { id: 'projects', label: 'Dự án', icon: 'fa-solid fa-diagram-project' },
+  { id: 'posts', label: 'Blog', icon: 'fa-solid fa-pen-nib' },
   { id: 'messages', label: 'Tin nhắn', icon: 'fa-solid fa-envelope' },
+  { id: 'guestbook', label: 'Sổ lưu bút', icon: 'fa-solid fa-book-open' },
 ];
 
 const LIST_PROPS = {
   experiences: { title: 'Kinh nghiệm làm việc', desc: 'Sắp xếp từ mới nhất đến cũ nhất', titleKey: 'role', subFn: (r) => [r.company, r.period].filter(Boolean).join(' · ') },
   educations: { title: 'Học vấn', desc: 'Các trường đã và đang học', titleKey: 'school', subFn: (r) => [r.major, r.period].filter(Boolean).join(' · ') },
   skills: { title: 'Kỹ năng', desc: 'Nhóm kỹ năng và công nghệ', titleKey: 'name', subFn: (r) => (r.items || []).join(', ') },
+  posts: {
+    title: 'Bài viết blog',
+    desc: 'Viết bằng Markdown. Bài viết đăng ở đây hiện cùng các bài trong frontend/src/content/blog/.',
+    titleKey: 'title',
+    subFn: (r) => [r.published ? '● Đã đăng' : '○ Nháp', r.published_at && String(r.published_at).slice(0, 10), `/blog/${r.slug}`].filter(Boolean).join(' · '),
+  },
 };
 
 const App = {
-  components: { LoginView, DashboardView, ProfileView, ListView, ProjectsView, MessagesView },
+  components: { LoginView, DashboardView, ProfileView, ListView, ProjectsView, MessagesView, GuestbookView },
   setup() {
     const ready = ref(false);
     const view = ref('dashboard');
@@ -713,7 +823,7 @@ const App = {
       <div class="login-card">
         <span class="login-logo">&lt;Q/&gt; admin</span>
         <h1>Trang quản trị đang tắt</h1>
-        <p>Website đang dùng <b>dữ liệu tĩnh</b> (<span class="mono">frontend/data/cv-data.js</span>).
+        <p>Website đang dùng <b>dữ liệu tĩnh</b> (<span class="mono">frontend/src/data/cv-data.js</span>).
           Để bật quản trị qua Supabase, đặt biến môi trường <span class="mono">DATA_SOURCE=supabase</span> rồi khởi động lại server.</p>
         <a class="btn btn-primary" href="/"><i class="fa-solid fa-arrow-left"></i> Về trang CV</a>
       </div>
@@ -741,6 +851,7 @@ const App = {
         <ProfileView v-else-if="view === 'profile'" />
         <ProjectsView v-else-if="view === 'projects'" />
         <MessagesView v-else-if="view === 'messages'" />
+        <GuestbookView v-else-if="view === 'guestbook'" />
         <ListView v-else :key="view" :resource="view" v-bind="listProps" />
       </main>
     </div>

@@ -26,6 +26,7 @@ function isUrl(v) {
 const casters = {
   text: (v) => str(v, 2000),
   long: (v) => str(v, 10000),
+  markdown: (v) => str(v, 100000),
   list: (v) => {
     const arr = Array.isArray(v) ? v : String(v ?? '').split('\n');
     return arr.map((x) => str(x, 500)).filter(Boolean).slice(0, 100);

@@ -557,7 +557,8 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .about-grid, .journey-grid, .contact-grid { grid-template-columns: 1fr; }
   .modal-panel { grid-template-columns: 1fr; }
 }
-@media (max-width: 860px) {
+/* Menu có 7 mục → gom vào nút ☰ sớm hơn */
+@media (max-width: 1180px) {
   .nav-links {
     position: fixed; top: 64px; left: 12px; right: 12px; flex-direction: column; gap: 4px; padding: 12px;
     background: rgba(20, 33, 54, 0.96); border: 1px solid var(--border-strong); border-radius: 18px; backdrop-filter: blur(16px);

@@ -100,6 +100,58 @@ create table if not exists public.messages (
   created_at  timestamptz not null default now()
 );
 
+-- Tin nhắn: phân biệt liên hệ / yêu cầu báo giá, kèm thông tin thêm (dịch vụ, ngân sách…)
+alter table public.messages add column if not exists type text not null default 'contact';
+alter table public.messages add column if not exists meta jsonb not null default '{}'::jsonb;
+
+-- ---------- Dự án: thông tin cho trang case study ----------
+alter table public.projects add column if not exists role       text   not null default '';
+alter table public.projects add column if not exists duration   text   not null default '';
+alter table public.projects add column if not exists team       text   not null default '';
+alter table public.projects add column if not exists problem    text   not null default '';
+alter table public.projects add column if not exists solution   text   not null default '';
+alter table public.projects add column if not exists challenges text[] not null default '{}';
+alter table public.projects add column if not exists results    text[] not null default '{}';
+alter table public.projects add column if not exists lessons    text[] not null default '{}';
+
+-- ---------- Bài viết blog (đăng từ trang quản trị) ----------
+create table if not exists public.posts (
+  id           bigint generated always as identity primary key,
+  title        text not null,
+  slug         text not null unique,
+  summary      text not null default '',
+  content      text not null default '',      -- Markdown
+  tags         text[] not null default '{}',
+  cover        text not null default '',
+  lang         text not null default 'vi',
+  published    boolean not null default false,
+  published_at timestamptz,
+  sort_order   integer not null default 0,
+  created_at   timestamptz not null default now()
+);
+
+-- ---------- Sổ lưu bút (đăng nhập GitHub) ----------
+create table if not exists public.guestbook (
+  id          bigint generated always as identity primary key,
+  github_id   text not null,
+  username    text not null,
+  name        text not null default '',
+  avatar      text not null default '',
+  message     text not null,
+  is_hidden   boolean not null default false,
+  created_at  timestamptz not null default now()
+);
+
+-- ---------- Thống kê truy cập (không lưu IP, không cookie) ----------
+create table if not exists public.events (
+  id          bigint generated always as identity primary key,
+  type        text not null,                  -- view | cv_download | cv_print | chat | quote
+  path        text not null default '/',
+  ref         text not null default '',       -- tên miền trang giới thiệu
+  created_at  timestamptz not null default now()
+);
+create index if not exists events_created_idx on public.events(created_at);
+
 -- ---------- Bảo mật ----------
 -- Bật RLS và KHÔNG tạo policy nào: chỉ backend (dùng service_role key) đọc/ghi được.
 -- Trình duyệt không bao giờ truy cập Supabase trực tiếp.
@@ -110,6 +162,9 @@ alter table public.skill_groups   enable row level security;
 alter table public.projects       enable row level security;
 alter table public.project_images enable row level security;
 alter table public.messages       enable row level security;
+alter table public.posts          enable row level security;
+alter table public.guestbook      enable row level security;
+alter table public.events         enable row level security;
 
 -- Dòng hồ sơ mặc định
 insert into public.profile (id) values (1) on conflict (id) do nothing;

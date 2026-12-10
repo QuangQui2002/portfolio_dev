@@ -21,6 +21,8 @@ export function errorHandler(err, req, res, next) {
     return res.status(400).json({ error: msg });
   }
   const status = err.status || 500;
-  if (status >= 500) console.error('[error]', err.message, err.details || '');
-  res.status(status).json({ error: status >= 500 ? 'Lỗi máy chủ, vui lòng thử lại' : err.message });
+  // HttpError là lỗi chủ động (thông báo viết sẵn cho người dùng) → giữ nguyên; lỗi bất ngờ → ẩn chi tiết
+  const known = err instanceof HttpError;
+  if (status >= 500 && !known) console.error('[error]', err.message, err.details || '');
+  res.status(status).json({ error: status >= 500 && !known ? 'Lỗi máy chủ, vui lòng thử lại' : err.message });
 }

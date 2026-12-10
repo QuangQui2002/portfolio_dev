@@ -1,11 +1,12 @@
 <script setup>
 import { computed } from 'vue';
-import { state } from '@/store.js';
+import { cv } from '@/store.js';
+import { t } from '@/i18n/index.js';
 import SectionHead from '@/components/SectionHead.vue';
 
 // Dải chữ chạy: lặp 2 lần để cuộn liền mạch
 const marquee = computed(() => {
-  const all = state.data.skills.flatMap((s) => s.items);
+  const all = cv.value.skills.flatMap((s) => s.items);
   return [...all, ...all];
 });
 </script>
@@ -13,11 +14,11 @@ const marquee = computed(() => {
 <template>
   <section id="skills" class="section">
     <div class="container">
-      <SectionHead index="03" title="Kỹ năng chuyên môn" code="tech_stack" />
+      <SectionHead index="03" :title="t('skills.title')" code="tech_stack" />
       <div class="skills-grid">
         <div
-          v-for="(s, i) in state.data.skills"
-          :key="s.group"
+          v-for="(s, i) in cv.skills"
+          :key="i"
           v-reveal
           class="skill-card card"
           :data-delay="(i % 2) + 1"

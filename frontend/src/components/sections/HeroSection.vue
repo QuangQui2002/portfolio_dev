@@ -1,7 +1,8 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
-import { state, profile, avatar, avatarOrPlaceholder, onBooted } from '@/store.js';
+import { cv, profile, avatar, avatarOrPlaceholder, onBooted } from '@/store.js';
+import { t } from '@/i18n/index.js';
 import { useGoTo } from '@/composables/useSections.js';
 
 const router = useRouter();
@@ -29,7 +30,7 @@ const crossOrigin = computed(() => (/^https?:/.test(avatar.value || '') && !avat
 /* ---------- Thẻ code "developer.js" gõ từng dòng ---------- */
 const codeLines = computed(() => {
   const p = P.value;
-  const ai = (state.data.skills.find((s) => /^ai\b/i.test(s.group)) || {}).items || [];
+  const ai = (cv.value.skills.find((s) => /^ai\b/i.test(s.group)) || {}).items || [];
   const str = (t) => `<span class="tok-s">"${esc(t)}"</span>`;
   return [
     `<span class="tok-k">const</span> <span class="tok-v">${esc(p.shortName.toLowerCase())}</span> <span class="tok-p">=</span> {`,
@@ -53,9 +54,10 @@ const timers = [];
 const later = (fn, ms) => timers.push(setTimeout(fn, ms));
 
 function typeRoles() {
-  const roles = P.value.roles;
   let r = 0, c = 0, deleting = false;
   (function tick() {
+    const roles = P.value.roles; // đổi ngôn ngữ giữa chừng vẫn chạy đúng
+    r %= roles.length;
     const word = roles[r];
     typed.value = word.slice(0, c);
     if (!deleting && c < word.length) { c++; return later(tick, 70); }
@@ -84,9 +86,9 @@ onBeforeUnmount(() => timers.forEach(clearTimeout));
   <section id="home" class="hero">
     <div class="container hero-inner">
       <div class="hero-text">
-        <div v-reveal class="hero-tag"><span class="dot"></span><code>&lt;hello world /&gt;</code> Sẵn sàng cho cơ hội mới</div>
+        <div v-reveal class="hero-tag"><span class="dot"></span><code>&lt;hello world /&gt;</code> {{ t('hero.tag') }}</div>
         <h1 v-reveal class="hero-name" data-delay="1">
-          <span class="hi">Xin chào, tôi là</span>
+          <span class="hi">{{ t('hero.hi') }}</span>
           <span class="glitch" :class="{ glitching }" :data-text="P.name">{{ P.name }}</span>
         </h1>
         <div v-reveal class="hero-role" data-delay="2">
@@ -95,8 +97,8 @@ onBeforeUnmount(() => timers.forEach(clearTimeout));
         </div>
         <p v-reveal class="hero-intro" data-delay="3">{{ P.intro }}</p>
         <div v-reveal class="hero-cta" data-delay="4">
-          <button class="btn btn-primary" @click="router.push('/cv')"><i class="fa-solid fa-file-pdf"></i> Xuất CV PDF</button>
-          <a class="btn btn-ghost" href="/projects" @click.prevent="goTo('/projects')"><i class="fa-solid fa-code"></i> Xem dự án</a>
+          <button class="btn btn-primary" @click="router.push('/cv')"><i class="fa-solid fa-file-pdf"></i> {{ t('hero.exportPdf') }}</button>
+          <a class="btn btn-ghost" href="/projects" @click.prevent="goTo('/projects')"><i class="fa-solid fa-code"></i> {{ t('hero.viewProjects') }}</a>
         </div>
         <div v-reveal class="hero-socials" data-delay="5">
           <a
@@ -117,7 +119,7 @@ onBeforeUnmount(() => timers.forEach(clearTimeout));
           <div class="ring ring-1"></div>
           <div class="ring ring-2"></div>
           <div v-tilt class="avatar-frame tilt">
-            <img :src="avatarOrPlaceholder" :alt="`Ảnh đại diện ${P.name}`" :crossorigin="crossOrigin" />
+            <img :src="avatarOrPlaceholder" :alt="t('hero.avatarAlt', { name: P.name })" :crossorigin="crossOrigin" />
             <div class="avatar-scan"></div>
           </div>
           <div class="orbit">
@@ -130,6 +132,6 @@ onBeforeUnmount(() => timers.forEach(clearTimeout));
         </div>
       </div>
     </div>
-    <a href="/about" class="scroll-hint" aria-label="Cuộn xuống" @click.prevent="goTo('/about')"><span></span></a>
+    <a href="/about" class="scroll-hint" :aria-label="t('hero.scroll')" @click.prevent="goTo('/about')"><span></span></a>
   </section>
 </template>

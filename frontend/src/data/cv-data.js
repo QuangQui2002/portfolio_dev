@@ -78,9 +78,17 @@ export default {
 
   /* -------------------------------------------------------------------
    * DỰ ÁN — mỗi dự án có 1 thư mục ảnh riêng trong images/projects/
-   *  - folder:     tên thư mục ảnh
+   *  - folder:     tên thư mục ảnh (cũng là đường dẫn /projects/<folder>)
    *  - inCV:       true = đưa vào bản CV PDF
    *  - demo:       link demo (để '' nếu không có)
+   *
+   *  Trang case study /projects/<folder> — thêm các trường sau (mục nào trống thì ẩn):
+   *    role: 'Full-Stack Developer (làm một mình)'   duration: '3 tháng · 2024'   team: '1 người'
+   *    problem:  'Khách hàng / người dùng gặp vấn đề gì?'
+   *    solution: 'Bạn giải quyết thế nào, kiến trúc ra sao?'
+   *    challenges: ['Khó khăn — cách giải quyết', ...]
+   *    results:    ['Kết quả đo được (giảm X%, phục vụ Y người…)', ...]
+   *    lessons:    ['Bài học rút ra', ...]
    *  ⚠ Mô tả bên dưới đang ở dạng ngắn gọn — hãy cập nhật chi tiết thật.
    * ------------------------------------------------------------------- */
   projects: [
@@ -167,4 +175,102 @@ export default {
       inCV: true,
     },
   ],
+
+  /* -------------------------------------------------------------------
+   * DỊCH VỤ — phần "Dịch vụ" trên trang chủ (/services) + form báo giá
+   * ------------------------------------------------------------------- */
+  services: [
+    {
+      title: 'Website giới thiệu & landing page',
+      icon: 'fa-solid fa-globe',
+      desc: 'Website cho cá nhân, cửa hàng, doanh nghiệp nhỏ: đẹp trên mọi thiết bị, tải nhanh, dễ tìm thấy trên Google.',
+      items: ['Thiết kế responsive', 'SEO cơ bản & chia sẻ mạng xã hội', 'Form liên hệ, bản đồ, mạng xã hội'],
+    },
+    {
+      title: 'Ứng dụng web quản lý',
+      icon: 'fa-solid fa-table-columns',
+      desc: 'Phần mềm quản lý theo nghiệp vụ riêng: bán hàng (POS), trung tâm đào tạo, quản lý nội bộ.',
+      items: ['Đăng nhập & phân quyền', 'Thống kê, báo cáo', 'In hoá đơn, xuất dữ liệu'],
+    },
+    {
+      title: 'API & Backend',
+      icon: 'fa-solid fa-server',
+      desc: 'Xây dựng REST API với Node.js / Express, thiết kế cơ sở dữ liệu MySQL, tích hợp dịch vụ bên thứ ba.',
+      items: ['Node.js · Express · MySQL', 'Thiết kế cơ sở dữ liệu', 'Tích hợp dịch vụ ngoài'],
+    },
+    {
+      title: 'Triển khai & bảo trì',
+      icon: 'fa-solid fa-screwdriver-wrench',
+      desc: 'Đưa sản phẩm lên chạy thật và giữ cho nó ổn định: VPS, tên miền, sửa lỗi, nâng cấp tính năng.',
+      items: ['VPS Linux · Nginx · PM2', 'Render · Vercel', 'Sửa lỗi & nâng cấp'],
+    },
+  ],
+  // Các bước làm việc với khách hàng
+  process: [
+    { title: 'Trao đổi yêu cầu', desc: 'Lắng nghe mục tiêu, tính năng cần có và ngân sách.' },
+    { title: 'Báo giá & kế hoạch', desc: 'Gửi phạm vi công việc, chi phí và mốc thời gian rõ ràng.' },
+    { title: 'Phát triển & demo', desc: 'Làm theo từng giai đoạn, gửi bản demo để bạn góp ý.' },
+    { title: 'Bàn giao & hỗ trợ', desc: 'Triển khai lên server, hướng dẫn sử dụng và hỗ trợ sau bàn giao.' },
+  ],
+  // Link đặt lịch gọi (vd https://cal.com/ten-ban). Để trống = ẩn nút đặt lịch.
+  booking: { url: '' },
+
+  /* -------------------------------------------------------------------
+   * CHỨNG CHỈ & THÀNH TÍCH — để trống mảng = ẩn phần này
+   *   { name: 'Tên chứng chỉ', issuer: 'Đơn vị cấp', date: '2024', url: 'https://...' }
+   * ------------------------------------------------------------------- */
+  certificates: [],
+
+  /* -------------------------------------------------------------------
+   * NHẬN XÉT từ khách hàng / đồng nghiệp — để trống mảng = ẩn phần này
+   * (chỉ đưa nhận xét thật, đã được người đó đồng ý)
+   *   { name: 'Nguyễn Văn A', role: 'Chủ quán X', quote: 'Nội dung nhận xét…', avatar: '' }
+   * ------------------------------------------------------------------- */
+  testimonials: [],
+
+  /* -------------------------------------------------------------------
+   * TRANG /uses — công cụ đang dùng
+   * ------------------------------------------------------------------- */
+  uses: [
+    {
+      group: 'Viết code & AI',
+      icon: 'fa-solid fa-code',
+      items: [
+        { name: 'VS Code', desc: 'Trình soạn thảo chính.' },
+        { name: 'Codex · Claude · Cursor · Antigravity', desc: 'AI agent cho phân tích yêu cầu, viết code, review và tìm lỗi.' },
+        { name: 'Git & GitHub', desc: 'Quản lý mã nguồn, lưu trữ dự án.' },
+      ],
+    },
+    {
+      group: 'Công nghệ hay dùng',
+      icon: 'fa-solid fa-layer-group',
+      items: [
+        { name: 'Node.js · Express.js', desc: 'Backend và REST API.' },
+        { name: 'MySQL · Sequelize · Supabase', desc: 'Cơ sở dữ liệu.' },
+        { name: 'Vue 3 · Vite', desc: 'Website này được làm bằng Vue 3 + Vite.' },
+        { name: 'jQuery · Bootstrap · EJS', desc: 'Giao diện cho các hệ thống quản lý.' },
+      ],
+    },
+    {
+      group: 'Triển khai',
+      icon: 'fa-solid fa-cloud-arrow-up',
+      items: [
+        { name: 'VPS Linux · Nginx · PM2', desc: 'Chạy ứng dụng Node.js ổn định trên server riêng.' },
+        { name: 'Render · Vercel', desc: 'Deploy nhanh cho website và dự án cá nhân.' },
+      ],
+    },
+  ],
+
+  /* -------------------------------------------------------------------
+   * TRANG /now — đang làm gì (nhớ cập nhật "updated" mỗi lần sửa)
+   * ------------------------------------------------------------------- */
+  now: {
+    updated: '2026-12',
+    items: [
+      'Làm Software Engineer, phát triển các ứng dụng website.',
+      'Học Đại học Trà Vinh, ngành Công nghệ thông tin.',
+      'Nhận làm website và ứng dụng web theo yêu cầu.',
+      'Xây dựng lại website cá nhân này bằng Vue 3 + Express.',
+    ],
+  },
 };

@@ -214,3 +214,19 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .links-row .url { grid-column: 1 / -1; }
   .links-head { display: none; }
 }
+
+/* ---------- Thống kê, báo giá, sổ lưu bút ---------- */
+.mini-select { margin-left: auto; font: inherit; font-size: 13px; padding: 4px 8px; border-radius: 8px; border: 1px solid var(--border); background: rgba(15, 26, 44, 0.6); color: var(--text); }
+.bars { display: flex; align-items: flex-end; gap: 3px; height: 120px; padding: 10px 0 4px; border-bottom: 1px solid var(--border); margin-bottom: 18px; }
+.bar { flex: 1; min-height: 2px; border-radius: 3px 3px 0 0; background: linear-gradient(180deg, #7dd3fc, rgba(56, 189, 248, 0.35)); }
+.tops { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+.tops h3 { margin: 0 0 8px; font-size: 13.5px; color: var(--muted); font-weight: 600; }
+.tops ol { margin: 0; padding: 0; list-style: none; }
+.tops li { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px dashed var(--border); font-size: 13px; }
+.tops li span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.muted { color: var(--muted); font-size: 13px; margin: 0; }
+.chip.warn { color: #fbbf24; border-color: rgba(251, 191, 36, 0.35); background: rgba(251, 191, 36, 0.08); }
+.msg-meta { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 6px 0 8px; font-size: 13px; }
+.msg-meta small { color: var(--muted); margin-right: 4px; }
+.gb-avatar { width: 26px; height: 26px; border-radius: 50%; vertical-align: middle; }
+.msg.dim { opacity: 0.55; }

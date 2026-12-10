@@ -36,8 +36,9 @@ const csp = (extraScript = []) => ({
     scriptSrc: ["'self'", 'https://cdnjs.cloudflare.com', 'https://unpkg.com', ...extraScript],
     styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://cdnjs.cloudflare.com'],
     fontSrc: ["'self'", 'data:', 'https://fonts.gstatic.com', 'https://cdnjs.cloudflare.com'],
-    imgSrc: ["'self'", 'data:', 'blob:', ...supabaseOrigin],
-    connectSrc: ["'self'", ...supabaseOrigin],
+    // avatars.githubusercontent.com: ảnh đại diện sổ lưu bút · ghchart.rshah.org: biểu đồ đóng góp GitHub
+    imgSrc: ["'self'", 'data:', 'blob:', 'https://avatars.githubusercontent.com', 'https://ghchart.rshah.org', ...supabaseOrigin],
+    connectSrc: ["'self'", 'https://api.github.com', ...supabaseOrigin],
     frameAncestors: ["'none'"],
     formAction: ["'self'", 'mailto:'],
     upgradeInsecureRequests: env.isProd ? [] : null,
@@ -80,9 +81,12 @@ if (env.useSupabase) {
   app.use('/api/auth', authRoutes);
   app.use('/api/admin', adminRoutes);
 } else {
-  // Chế độ tĩnh: báo cho frontend dùng data/cv-data.js của chính nó
+  // Chế độ tĩnh: báo cho frontend dùng src/data/cv-data.js của chính nó
   app.get('/api/cv', (req, res) => res.set('Cache-Control', 'no-cache').json({ source: 'static' }));
 }
+// Liên hệ, thống kê, GitHub, chatbot, blog, sổ lưu bút — tự tắt phần chưa cấu hình
+const { default: featureRoutes } = await import('./routes/features.routes.js');
+app.use('/api', featureRoutes);
 app.use('/api', notFound);
 
 /* ---------- Giao diện ---------- */
@@ -100,11 +104,20 @@ app.use('/admin', express.static(ADMIN_DIR, { ...staticOpts, index: 'index.html'
 app.use(express.static(FRONTEND_DIR, staticOpts));
 app.get('/admin/*', (req, res) => res.sendFile(path.join(ADMIN_DIR, 'index.html')));
 
-// Vue Router (history mode): /about, /projects/passbee, /cv… đều trả về index.html.
+// Vue Router (history mode): /about, /projects/passbee, /cv… đều trả về trang của app.
+// Nếu lúc build đã tạo sẵn HTML riêng cho đường dẫn đó (có thẻ SEO / ảnh xem trước) thì trả file đó.
 // Đường dẫn có đuôi file (vd /assets/x.js bị thiếu) → 404 thật.
 app.get('*', (req, res, next) => {
   if (path.extname(req.path) || !fs.existsSync(INDEX_HTML)) return next();
-  res.set('Cache-Control', 'no-cache').sendFile(INDEX_HTML);
+  let file = INDEX_HTML;
+  try {
+    const rel = path.normalize(decodeURIComponent(req.path)).replace(/^([/\\])+/, '').replace(/[/\\]+$/, '');
+    const page = path.join(FRONTEND_DIR, `${rel}.html`);
+    if (rel && page.startsWith(FRONTEND_DIR + path.sep) && fs.existsSync(page)) file = page;
+  } catch {
+    /* URL lỗi mã hoá → trả trang chính */
+  }
+  res.set('Cache-Control', 'no-cache').sendFile(file);
 });
 
 app.use(notFound);

@@ -34,13 +34,53 @@ router.get(
       if (error) throw error;
       return c || 0;
     };
-    const [projects, images, messages, unread] = await Promise.all([
+    const [projects, images, messages, unread, posts, guestbook] = await Promise.all([
       count('projects'),
       count('project_images'),
       count('messages'),
       count('messages', (q) => q.eq('is_read', false)),
+      count('posts'),
+      count('guestbook'),
     ]);
-    res.json({ projects, images, messages, unread });
+    res.json({ projects, images, messages, unread, posts, guestbook });
+  })
+);
+
+/** Thống kê truy cập N ngày gần nhất (mặc định 30) */
+router.get(
+  '/analytics',
+  ah(async (req, res) => {
+    const days = Math.min(Math.max(Number.parseInt(req.query.days, 10) || 30, 1), 365);
+    const since = new Date(Date.now() - days * 86400000);
+    const rows = unwrap(
+      await supabase.from('events').select('type, path, ref, created_at').gte('created_at', since.toISOString()).limit(50000)
+    );
+    const tally = (list) =>
+      Object.entries(list.reduce((m, k) => ((m[k] = (m[k] || 0) + 1), m), {}))
+        .sort((a, b) => b[1] - a[1])
+        .slice(0, 10)
+        .map(([key, count]) => ({ key, count }));
+    const views = rows.filter((r) => r.type === 'view');
+    const daily = {};
+    for (let i = days - 1; i >= 0; i--) daily[new Date(Date.now() - i * 86400000).toISOString().slice(0, 10)] = 0;
+    views.forEach((r) => {
+      const d = r.created_at.slice(0, 10);
+      if (d in daily) daily[d]++;
+    });
+    res.json({
+      days,
+      totals: {
+        views: views.length,
+        cvDownloads: rows.filter((r) => r.type === 'cv_download').length,
+        cvPrints: rows.filter((r) => r.type === 'cv_print').length,
+        chats: rows.filter((r) => r.type === 'chat').length,
+        quotes: rows.filter((r) => r.type === 'quote').length,
+      },
+      daily: Object.entries(daily).map(([date, count]) => ({ date, count })),
+      topPages: tally(views.map((r) => r.path)),
+      topProjects: tally(views.filter((r) => r.path.startsWith('/projects/')).map((r) => r.path.slice(10))),
+      topReferrers: tally(views.map((r) => r.ref).filter(Boolean)),
+    });
   })
 );
 
@@ -139,27 +179,62 @@ const resources = {
       in_cv: 'bool',
       is_visible: 'bool',
       sort_order: 'int',
+      // Trang case study /projects/:slug
+      role: 'text',
+      duration: 'text',
+      team: 'text',
+      problem: 'long',
+      solution: 'long',
+      challenges: 'list',
+      results: 'list',
+      lessons: 'list',
+    },
+  },
+  posts: {
+    table: 'posts',
+    schema: {
+      title: 'text!',
+      slug: 'text',
+      summary: 'long',
+      content: 'markdown',
+      tags: 'list',
+      cover: 'url',
+      lang: 'text',
+      published: 'bool',
+      published_at: 'text',
+      sort_order: 'int',
     },
   },
 };
+const SLUG_TABLES = ['projects', 'posts'];
 
 async function nextOrder(table) {
   const rows = unwrap(await supabase.from(table).select('sort_order').order('sort_order', { ascending: false }).limit(1));
   return rows.length ? rows[0].sort_order + 1 : 0;
 }
 
-/** Đảm bảo slug dự án là duy nhất */
-async function uniqueSlug(base, excludeId) {
-  const root = slugify(base);
+/** Đảm bảo slug (dự án, bài viết) là duy nhất trong bảng */
+async function uniqueSlug(table, base, excludeId) {
+  const root = table === 'posts' ? slugify(base).replace(/_/g, '-') : slugify(base);
   let slug = root;
   for (let i = 2; i < 100; i++) {
-    let q = supabase.from('projects').select('id').eq('slug', slug);
+    let q = supabase.from(table).select('id').eq('slug', slug);
     if (excludeId) q = q.neq('id', excludeId);
     const rows = unwrap(await q);
     if (!rows.length) return slug;
     slug = `${root}_${i}`;
   }
   return `${root}_${Date.now()}`;
+}
+
+/** Bài viết: ngôn ngữ vi/en, ngày đăng dạng YYYY-MM-DD (tự điền khi đăng lần đầu) */
+function normalizePost(data) {
+  if ('lang' in data) data.lang = data.lang === 'en' ? 'en' : 'vi';
+  if ('published_at' in data) {
+    const d = new Date(data.published_at);
+    data.published_at = Number.isNaN(d.getTime()) ? null : d.toISOString();
+  }
+  if (data.published && !data.published_at) data.published_at = new Date().toISOString();
 }
 
 for (const [name, { table, schema }] of Object.entries(resources)) {
@@ -181,7 +256,8 @@ for (const [name, { table, schema }] of Object.entries(resources)) {
     ah(async (req, res) => {
       const data = clean(req.body, schema);
       if (req.body?.sort_order === undefined) data.sort_order = await nextOrder(table);
-      if (table === 'projects') data.slug = await uniqueSlug(data.slug || data.name);
+      if (SLUG_TABLES.includes(table)) data.slug = await uniqueSlug(table, data.slug || data.name || data.title);
+      if (table === 'posts') normalizePost(data);
       res.status(201).json(unwrap(await supabase.from(table).insert(data).select().single()));
     })
   );
@@ -201,7 +277,8 @@ for (const [name, { table, schema }] of Object.entries(resources)) {
     ah(async (req, res) => {
       const id = toId(req.params.id);
       const data = clean(req.body, schema, { partial: true });
-      if (table === 'projects' && 'slug' in data) data.slug = await uniqueSlug(data.slug || data.name || 'project', id);
+      if (SLUG_TABLES.includes(table) && 'slug' in data) data.slug = await uniqueSlug(table, data.slug || data.name || data.title || 'item', id);
+      if (table === 'posts') normalizePost(data);
       res.json(unwrap(await supabase.from(table).update(data).eq('id', id).select().single()));
     })
   );
@@ -281,6 +358,32 @@ router.delete(
       );
       if (next.length) unwrap(await supabase.from('project_images').update({ is_cover: true }).eq('id', next[0].id));
     }
+    res.status(204).end();
+  })
+);
+
+/* =====================================================================
+ *  SỔ LƯU BÚT (kiểm duyệt)
+ * ===================================================================== */
+router.get(
+  '/guestbook',
+  ah(async (req, res) => {
+    res.json(unwrap(await supabase.from('guestbook').select('*').order('created_at', { ascending: false }).limit(500)));
+  })
+);
+
+router.put(
+  '/guestbook/:id',
+  ah(async (req, res) => {
+    const data = clean(req.body, { is_hidden: 'bool' }, { partial: true });
+    res.json(unwrap(await supabase.from('guestbook').update(data).eq('id', toId(req.params.id)).select().single()));
+  })
+);
+
+router.delete(
+  '/guestbook/:id',
+  ah(async (req, res) => {
+    unwrap(await supabase.from('guestbook').delete().eq('id', toId(req.params.id)));
     res.status(204).end();
   })
 );

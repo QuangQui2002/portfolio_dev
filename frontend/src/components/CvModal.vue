@@ -3,7 +3,9 @@
  * Tờ CV luôn được dựng sẵn (ẩn) nên Ctrl+P ở bất kỳ đâu cũng in ra CV. */
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { state, avatar, toast } from '@/store.js';
+import { cv, avatar, toast } from '@/store.js';
+import { t } from '@/i18n/index.js';
+import { track } from '@/lib/track.js';
 import { buildSheet, downloadPdf, printCV } from '@/lib/cv-pdf.js';
 
 const route = useRoute();
@@ -17,7 +19,7 @@ const closeBtn = ref(null);
 const loading = ref(false);
 let lastFocus = null;
 
-const sheetHtml = computed(() => buildSheet(state.data, avatar.value));
+const sheetHtml = computed(() => buildSheet(cv.value, avatar.value, t('cv.sheet')));
 
 /* Thu nhỏ tờ A4 cho vừa màn hình */
 function fitPreview() {
@@ -53,9 +55,24 @@ function close() {
   else router.replace('/');
 }
 
-const ui = { toast, loading: (on) => (loading.value = on) };
-const download = () => downloadPdf(sheetEl.value, state.data, ui);
-const print = () => printCV(state.data);
+const ui = {
+  toast,
+  loading: (on) => (loading.value = on),
+  get okText() {
+    return t('cv.downloaded');
+  },
+  get failText() {
+    return t('cv.failed');
+  },
+};
+const download = () => {
+  track('cv_download');
+  downloadPdf(sheetEl.value, cv.value, ui);
+};
+const print = () => {
+  track('cv_print');
+  printCV(cv.value);
+};
 
 const onKey = (e) => isOpen.value && e.key === 'Escape' && close();
 const onResize = () => isOpen.value && fitPreview();
@@ -75,13 +92,13 @@ onBeforeUnmount(() => {
     <div id="cvModal" class="modal cv-modal" :class="{ open: isOpen }" :aria-hidden="!isOpen">
       <div class="modal-backdrop" @click="close"></div>
       <div class="cv-toolbar">
-        <div class="cv-toolbar-title"><i class="fa-solid fa-file-lines"></i> Xem trước CV <span class="mono">A4</span></div>
+        <div class="cv-toolbar-title"><i class="fa-solid fa-file-lines"></i> {{ t('cv.preview') }} <span class="mono">A4</span></div>
         <div class="cv-toolbar-actions">
-          <button class="btn btn-primary btn-sm" :disabled="loading" @click="download"><i class="fa-solid fa-download"></i> Tải PDF</button>
-          <button class="btn btn-ghost btn-sm" title="In hoặc chọn 'Lưu dưới dạng PDF' — chữ sắc nét, có thể copy" @click="print">
-            <i class="fa-solid fa-print"></i> In / Lưu PDF
+          <button class="btn btn-primary btn-sm" :disabled="loading" @click="download"><i class="fa-solid fa-download"></i> {{ t('cv.download') }}</button>
+          <button class="btn btn-ghost btn-sm" :title="t('cv.printHint')" @click="print">
+            <i class="fa-solid fa-print"></i> {{ t('cv.print') }}
           </button>
-          <button ref="closeBtn" class="modal-close static" aria-label="Đóng" @click="close"><i class="fa-solid fa-xmark"></i></button>
+          <button ref="closeBtn" class="modal-close static" :aria-label="t('cv.close')" @click="close"><i class="fa-solid fa-xmark"></i></button>
         </div>
       </div>
       <div ref="scrollEl" class="cv-scroll">
@@ -89,7 +106,7 @@ onBeforeUnmount(() => {
           <article ref="sheetEl" class="cv-sheet" v-html="sheetHtml"></article>
         </div>
       </div>
-      <div class="cv-loading" :class="{ show: loading }"><div class="spinner"></div><span class="mono">Đang tạo PDF...</span></div>
+      <div class="cv-loading" :class="{ show: loading }"><div class="spinner"></div><span class="mono">{{ t('cv.making') }}</span></div>
     </div>
   </Teleport>
 </template>

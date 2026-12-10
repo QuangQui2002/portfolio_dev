@@ -13,14 +13,20 @@ function initials(name) {
 const blockHead = (icon, title) =>
   `<div class="cv-block-head"><span class="ico"><i class="${icon}"></i></span><h3>${esc(title)}</h3><span class="rule"></span></div>`;
 
-/** HTML của tờ CV (dùng cho cả xem trước, in và tải PDF) */
-export function buildSheet(data, avatarSrc) {
+const DEFAULT_LABELS = {
+  contact: 'Liên hệ', skills: 'Kỹ năng', education: 'Học vấn', summary: 'Giới thiệu',
+  experience: 'Kinh nghiệm làm việc', projects: 'Dự án tiêu biểu',
+  phone: 'Điện thoại', email: 'Email', location: 'Địa điểm', birthday: 'Ngày sinh',
+};
+
+/** HTML của tờ CV (dùng cho cả xem trước, in và tải PDF). L = nhãn theo ngôn ngữ */
+export function buildSheet(data, avatarSrc, L = DEFAULT_LABELS) {
   const p = data.profile;
   const contacts = [
-    { icon: 'fa-solid fa-phone', label: 'Điện thoại', value: p.phone },
-    { icon: 'fa-solid fa-envelope', label: 'Email', value: p.email },
-    { icon: 'fa-solid fa-location-dot', label: 'Địa điểm', value: p.location },
-    p.birthday && { icon: 'fa-solid fa-cake-candles', label: 'Ngày sinh', value: p.birthday },
+    { icon: 'fa-solid fa-phone', label: L.phone, value: p.phone },
+    { icon: 'fa-solid fa-envelope', label: L.email, value: p.email },
+    { icon: 'fa-solid fa-location-dot', label: L.location, value: p.location },
+    p.birthday && { icon: 'fa-solid fa-cake-candles', label: L.birthday, value: p.birthday },
     ...p.links.map((l) => ({ icon: l.icon, label: l.label, value: l.url.replace(/^https?:\/\//, '') })),
   ].filter(Boolean);
 
@@ -43,14 +49,14 @@ export function buildSheet(data, avatarSrc) {
     <div class="cv-body">
       <aside class="cv-side">
         <section class="cv-block">
-          ${blockHead('fa-solid fa-address-card', 'Liên hệ')}
+          ${blockHead('fa-solid fa-address-card', L.contact)}
           <ul class="cv-contact">
             ${contacts.map((c) => `<li title="${esc(c.label)}"><i class="${c.icon}"></i><span>${esc(c.value)}</span></li>`).join('')}
           </ul>
         </section>
 
         <section class="cv-block">
-          ${blockHead('fa-solid fa-layer-group', 'Kỹ năng')}
+          ${blockHead('fa-solid fa-layer-group', L.skills)}
           ${data.skills
             .map(
               (s) => `<div class="cv-skill"><div class="cv-skill-name">${esc(s.group)}</div>
@@ -60,7 +66,7 @@ export function buildSheet(data, avatarSrc) {
         </section>
 
         <section class="cv-block">
-          ${blockHead('fa-solid fa-graduation-cap', 'Học vấn')}
+          ${blockHead('fa-solid fa-graduation-cap', L.education)}
           ${data.education
             .map(
               (e) => `<div class="cv-edu"><div class="cv-edu-period">${esc(e.period)}</div>
@@ -72,12 +78,12 @@ export function buildSheet(data, avatarSrc) {
 
       <div class="cv-main">
         <section class="cv-block">
-          ${blockHead('fa-solid fa-user', 'Giới thiệu')}
+          ${blockHead('fa-solid fa-user', L.summary)}
           <p class="cv-summary">${esc(p.summary)}</p>
         </section>
 
         <section class="cv-block">
-          ${blockHead('fa-solid fa-briefcase', 'Kinh nghiệm làm việc')}
+          ${blockHead('fa-solid fa-briefcase', L.experience)}
           ${data.experience
             .map(
               (x) => `<div class="cv-item">
@@ -92,7 +98,7 @@ export function buildSheet(data, avatarSrc) {
         ${
           projects.length
             ? `<section class="cv-block">
-          ${blockHead('fa-solid fa-code', 'Dự án tiêu biểu')}
+          ${blockHead('fa-solid fa-code', L.projects)}
           <div class="cv-projects">
             ${projects
               .map(
@@ -149,10 +155,10 @@ export async function downloadPdf(sheet, data, ui) {
       })
       .from(sheet)
       .save();
-    ui.toast('Đã tải CV PDF ✔');
+    ui.toast(ui.okText || 'Đã tải CV PDF ✔');
   } catch (err) {
     console.error(err);
-    ui.toast('Không tạo được file PDF — đang mở chế độ In / Lưu PDF.');
+    ui.toast(ui.failText || 'Không tạo được file PDF — đang mở chế độ In / Lưu PDF.');
     printCV(data);
   } finally {
     ui.loading(false);
