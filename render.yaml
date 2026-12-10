@@ -22,8 +22,10 @@ services:
         value: production
       - key: NODE_VERSION
         value: "22"
+      # sync: false = giá trị do bạn đặt trên Dashboard, Blueprint không ghi đè khi đồng bộ.
+      # Để trống hoặc "static" = dữ liệu tĩnh; "supabase" = bật trang /admin.
       - key: DATA_SOURCE
-        value: static
+        sync: false
       # Tính năng tuỳ chọn — thêm trong Dashboard → Environment khi cần (xem backend/.env.example):
       #   SITE_URL                               địa chỉ website (cho sitemap, ảnh xem trước link, đăng nhập GitHub)
       #   TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID   báo tin nhắn / yêu cầu báo giá qua Telegram

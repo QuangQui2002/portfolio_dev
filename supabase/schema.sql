@@ -166,6 +166,16 @@ alter table public.posts          enable row level security;
 alter table public.guestbook      enable row level security;
 alter table public.events         enable row level security;
 
+-- Cấp quyền cho backend (service_role). Nhiều project Supabase KHÔNG tự cấp quyền cho bảng mới,
+-- thiếu phần này backend sẽ báo "permission denied for table ...".
+-- Không cấp gì cho anon / authenticated: trình duyệt không đọc được trực tiếp.
+grant usage on schema public to service_role;
+grant select, insert, update, delete on
+  public.profile, public.experiences, public.educations, public.skill_groups,
+  public.projects, public.project_images, public.messages,
+  public.posts, public.guestbook, public.events
+to service_role;
+
 -- Dòng hồ sơ mặc định
 insert into public.profile (id) values (1) on conflict (id) do nothing;
 

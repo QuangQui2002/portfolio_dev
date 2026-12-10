@@ -14,7 +14,8 @@ export default defineConfig(({ mode }) => {
     },
     server: {
       port: 5173,
-      proxy: apiTarget ? { '/api': { target: apiTarget, changeOrigin: true } } : undefined,
+      // /admin cũng do backend phục vụ
+      proxy: apiTarget ? { '/api': { target: apiTarget, changeOrigin: true }, '/admin': { target: apiTarget, changeOrigin: true } } : undefined,
     },
     build: {
       outDir: 'dist',
