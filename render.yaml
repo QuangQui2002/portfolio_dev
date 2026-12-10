@@ -1,11 +1,11 @@
 # Render Blueprint — deploy 1 Web Service chạy Express
 # Express phục vụ: trang CV Vue đã build (frontend/dist), API (/api) và trang quản trị (/admin)
 #
-# Mặc định DATA_SOURCE=static: dùng dữ liệu tĩnh trong frontend/src/data/cv-data.js,
-# KHÔNG cần Supabase. Khi muốn bật Supabase + trang /admin (vd cho khách hàng):
+# Nội dung CV luôn lấy từ frontend/src/data/cv-data.js. Mặc định KHÔNG cần Supabase.
+# Khi muốn bật trang /admin (blog, tin nhắn, sổ lưu bút, thống kê):
 #   Dashboard → Environment: đổi DATA_SOURCE=supabase và thêm
 #   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ADMIN_USERNAME, ADMIN_PASSWORD, JWT_SECRET
-#   (xem README.md, mục "Bật Supabase").
+#   (xem backend/.env.example).
 services:
   - type: web
     name: portfolio-qui
@@ -23,7 +23,7 @@ services:
       - key: NODE_VERSION
         value: "22"
       # sync: false = giá trị do bạn đặt trên Dashboard, Blueprint không ghi đè khi đồng bộ.
-      # Để trống hoặc "static" = dữ liệu tĩnh; "supabase" = bật trang /admin.
+      # Để trống hoặc "static" = tắt /admin; "supabase" = bật trang /admin.
       - key: DATA_SOURCE
         sync: false
       # Tính năng tuỳ chọn — thêm trong Dashboard → Environment khi cần (xem backend/.env.example):

@@ -230,3 +230,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .msg-meta small { color: var(--muted); margin-right: 4px; }
 .gb-avatar { width: 26px; height: 26px; border-radius: 50%; vertical-align: middle; }
 .msg.dim { opacity: 0.55; }
+.lbl-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.upload-btn { cursor: pointer; }
+.cover-preview { max-height: 140px; max-width: 100%; border-radius: 10px; border: 1px solid var(--border); margin-top: 8px; justify-self: start; }

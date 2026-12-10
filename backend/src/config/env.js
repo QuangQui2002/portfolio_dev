@@ -1,9 +1,9 @@
 /* =====================================================================
  *  Đọc & kiểm tra biến môi trường
  *
- *  DATA_SOURCE=static    (mặc định) dữ liệu tĩnh frontend/data/cv-data.js,
- *                        không cần Supabase, trang /admin tắt
- *  DATA_SOURCE=supabase  dữ liệu trên Supabase + bật trang /admin
+ *  Nội dung CV luôn lấy từ frontend/src/data/cv-data.js ở cả 2 chế độ.
+ *  DATA_SOURCE=static    (mặc định) không cần Supabase, trang /admin tắt
+ *  DATA_SOURCE=supabase  bật /admin: blog, tin nhắn, sổ lưu bút, thống kê
  * ===================================================================== */
 const MODES = ['static', 'supabase'];
 const dataSource = (process.env.DATA_SOURCE || 'static').trim().toLowerCase();
@@ -80,7 +80,7 @@ function requireVars(names, why) {
   }
 }
 
-/** Gọi trước khi dùng Supabase (server ở chế độ supabase, hoặc script seed) */
+/** Gọi trước khi dùng Supabase */
 export function assertSupabaseEnv() {
   requireVars(['SUPABASE_URL', 'SUPABASE_SERVICE_ROLE_KEY'], 'Kết nối Supabase');
 }

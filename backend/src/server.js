@@ -36,8 +36,8 @@ const csp = (extraScript = []) => ({
     scriptSrc: ["'self'", 'https://cdnjs.cloudflare.com', 'https://unpkg.com', ...extraScript],
     styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://cdnjs.cloudflare.com'],
     fontSrc: ["'self'", 'data:', 'https://fonts.gstatic.com', 'https://cdnjs.cloudflare.com'],
-    // avatars.githubusercontent.com: ảnh đại diện sổ lưu bút · ghchart.rshah.org: biểu đồ đóng góp GitHub
-    imgSrc: ["'self'", 'data:', 'blob:', 'https://avatars.githubusercontent.com', 'https://ghchart.rshah.org', ...supabaseOrigin],
+    // https: — ảnh trong bài blog có thể dán từ bất kỳ link nào; cũng dùng cho ảnh sổ lưu bút, biểu đồ GitHub
+    imgSrc: ["'self'", 'data:', 'blob:', 'https:', ...supabaseOrigin],
     connectSrc: ["'self'", 'https://api.github.com', ...supabaseOrigin],
     frameAncestors: ["'none'"],
     formAction: ["'self'", 'mailto:'],
@@ -74,15 +74,10 @@ app.use(express.json({ limit: '200kb' }));
 app.get('/api/health', (req, res) => res.json({ ok: true, dataSource: env.dataSource, time: new Date().toISOString() }));
 
 if (env.useSupabase) {
-  const { default: publicRoutes } = await import('./routes/public.routes.js');
   const { default: authRoutes } = await import('./routes/auth.routes.js');
   const { default: adminRoutes } = await import('./routes/admin.routes.js');
-  app.use('/api', publicRoutes);
   app.use('/api/auth', authRoutes);
   app.use('/api/admin', adminRoutes);
-} else {
-  // Chế độ tĩnh: báo cho frontend dùng src/data/cv-data.js của chính nó
-  app.get('/api/cv', (req, res) => res.set('Cache-Control', 'no-cache').json({ source: 'static' }));
 }
 // Liên hệ, thống kê, GitHub, chatbot, blog, sổ lưu bút — tự tắt phần chưa cấu hình
 const { default: featureRoutes } = await import('./routes/features.routes.js');
@@ -103,6 +98,21 @@ const staticOpts = {
 app.use('/admin', express.static(ADMIN_DIR, { ...staticOpts, index: 'index.html' }));
 app.use(express.static(FRONTEND_DIR, staticOpts));
 app.get('/admin/*', (req, res) => res.sendFile(path.join(ADMIN_DIR, 'index.html')));
+
+// Bài blog đăng từ /admin không có HTML tạo sẵn lúc build → chèn tiêu đề, mô tả, ảnh khi có người mở
+// (Facebook, Zalo, Google đọc các thẻ này mà không chạy JavaScript).
+if (env.useSupabase) {
+  const { postPage } = await import('./services/post-page.service.js');
+  app.get('/blog/:slug', async (req, res, next) => {
+    try {
+      const html = await postPage(req.params.slug, { indexHtml: INDEX_HTML, origin: env.siteUrl || `${req.protocol}://${req.get('host')}` });
+      if (html) return res.set('Cache-Control', 'no-cache').type('html').send(html);
+    } catch (err) {
+      console.warn('[blog]', err.message);
+    }
+    next(); // không phải bài trong database → xử lý như trang thường
+  });
+}
 
 // Vue Router (history mode): /about, /projects/passbee, /cv… đều trả về trang của app.
 // Nếu lúc build đã tạo sẵn HTML riêng cho đường dẫn đó (có thẻ SEO / ảnh xem trước) thì trả file đó.

@@ -10,9 +10,7 @@
     "dev:server": "npm run dev --prefix backend",
     "build": "npm run build --prefix frontend",
     "start": "npm start --prefix backend",
-    "preview": "npm run build && npm start",
-    "seed": "npm run seed --prefix backend",
-    "seed:force": "npm run seed:force --prefix backend"
+    "preview": "npm run build && npm start"
   },
   "engines": {
     "node": ">=22.9"

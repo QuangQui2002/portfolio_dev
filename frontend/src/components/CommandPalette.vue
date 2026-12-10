@@ -7,7 +7,7 @@ import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useRouter } from 'vue-router';
 import { ui, state, cv, projects, profile, toast } from '@/store.js';
 import { SECTIONS, PAGES } from '@/router/sections.js';
-import { localPostIndex } from '@/lib/blog.js';
+import { listPosts } from '@/lib/blog.js';
 import { useGoTo } from '@/composables/useSections.js';
 import { t, toggleLocale } from '@/i18n/index.js';
 
@@ -17,6 +17,7 @@ const query = ref('');
 const active = ref(0);
 const input = ref(null);
 const listEl = ref(null);
+const postList = ref([]); // bài viết dạng file + bài đăng từ trang quản trị
 
 const norm = (s) => String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase();
 
@@ -33,7 +34,7 @@ const items = computed(() => {
     keywords: (p.tech || []).join(' '),
     run: () => router.push(`/projects/${p.slug}`),
   }));
-  const posts = localPostIndex.map((p) => ({
+  const posts = postList.value.map((p) => ({
     group: 'posts',
     icon: 'fa-solid fa-pen-nib',
     label: p.title,
@@ -82,6 +83,7 @@ watch(
     if (open) {
       query.value = '';
       active.value = 0;
+      listPosts(state.features.posts).then((list) => (postList.value = list));
       await nextTick();
       input.value?.focus();
     }

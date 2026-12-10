@@ -8,7 +8,7 @@ export const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 /** Multer giữ file trong RAM rồi đẩy thẳng lên Supabase Storage */
 export const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: MAX_IMAGE_BYTES, files: 12 },
+  limits: { fileSize: MAX_IMAGE_BYTES, files: 1 },
 });
 
 /** Nhận diện định dạng ảnh qua "magic bytes" — không tin vào tên file/mimetype client gửi */
@@ -24,7 +24,7 @@ function sniff(buf) {
 /**
  * Upload 1 ảnh lên bucket.
  * @param {Buffer} buffer
- * @param {string} folder  vd: 'avatar' | 'projects/danny_shop'
+ * @param {string} folder  vd: 'blog'
  * @returns {{ path: string, url: string }}
  */
 export async function uploadImage(buffer, folder) {
@@ -40,11 +40,4 @@ export async function uploadImage(buffer, folder) {
   if (error) throw Object.assign(new Error(error.message), { status: 500, details: error });
   const { data } = storage().getPublicUrl(path);
   return { path, url: data.publicUrl };
-}
-
-export async function removeImages(paths) {
-  const list = paths.filter(Boolean);
-  if (!list.length) return;
-  const { error } = await storage().remove(list);
-  if (error) console.warn('[storage] không xoá được:', list, error.message);
 }

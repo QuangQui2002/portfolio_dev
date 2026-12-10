@@ -76,8 +76,9 @@ function head({ title, description, image = DEFAULT_IMG, url, type = 'website', 
 }
 
 function render(page) {
-  let html = template.replace(/<!--seo-->[\s\S]*?<!--\/seo-->/, head(page));
-  if (page.body) html = html.replace('<!--prerender-->', `<div class="prerender">${page.body}</div>`);
+  // Giữ lại mốc <!--seo-->: server dùng để chèn thẻ cho bài blog đăng từ trang quản trị
+  let html = template.replace(/<!--seo-->[\s\S]*?<!--\/seo-->/, () => `<!--seo-->\n  ${head(page)}\n  <!--/seo-->`);
+  if (page.body) html = html.replace('<!--prerender-->', () => `<div class="prerender">${page.body}</div>`);
   return html;
 }
 

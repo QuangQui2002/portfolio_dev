@@ -66,6 +66,3 @@ export async function getPost(slug, withApi) {
   const p = localPosts.find((x) => x.slug === slug);
   return p ? { ...p, html: renderMarkdown(p.body) } : null;
 }
-
-/** Danh sách nhẹ dùng cho bảng lệnh Ctrl+K (đồng bộ, chỉ bài dạng file) */
-export const localPostIndex = localPosts.map(({ slug, title, date }) => ({ slug, title, date }));
