@@ -12,6 +12,23 @@
  * ===================================================================== */
 
 export default {
+  // Tên miền chính: hiện ở góc trái menu, dùng cho sitemap, thẻ SEO và link chia sẻ
+  siteUrl: 'https://dannydev.cv',
+
+  // Các mục phụ đang ẩn cho website gọn. Đổi thành true để hiện lại (menu, đường dẫn, sitemap tự cập nhật).
+  show: {
+    experience: false, // phần "Học vấn & Kinh nghiệm" trên trang chủ (bản CV PDF vẫn luôn có)
+    phone: false, //     số điện thoại ở phần Giới thiệu và Liên hệ (bản CV PDF vẫn có)
+    location: false, //  địa điểm (bản CV PDF vẫn có)
+    birthday: false, //  ngày sinh (bản CV PDF vẫn có)
+    projectGithub: false, // link GitHub ở các dự án (thẻ dự án, trang chi tiết, nút "Xem tất cả repositories")
+    github: false, //    khối "Hoạt động GitHub" dưới phần Dự án
+    blog: false, //      trang /blog và mục Blog trong /admin (bài đã viết vẫn được giữ)
+    uses: false, //      trang /uses: công cụ đang dùng
+    now: false, //       trang /now: đang làm gì
+    guestbook: false, // trang /guestbook: sổ lưu bút (cần thêm GitHub OAuth, xem backend/.env.example)
+  },
+
   profile: {
     name: 'Đào Lâm Quang Qui',
     shortName: 'Qui',
@@ -25,6 +42,7 @@ export default {
     avatar: '', // để trống = lấy ảnh trong src/assets/images/avatar/ (hoặc điền 1 URL ảnh đầy đủ)
     birthday: '02/10/2002',
     phone: '034 938 5176',
+    zalo: '0349385176', // số Zalo cho nút "Nhắn Zalo" (link zalo.me/<số>). Để trống '' = ẩn mọi nút Zalo
     email: 'dlquangqui@gmail.com',
     location: 'TP. Hồ Chí Minh',
     links: [
@@ -177,7 +195,7 @@ export default {
   ],
 
   /* -------------------------------------------------------------------
-   * DỊCH VỤ — phần "Dịch vụ" trên trang chủ (/services) + form báo giá
+   * DỊCH VỤ — phần "Dịch vụ" trên trang chủ (/services); khách chọn dịch vụ ngay trong form Liên hệ
    * ------------------------------------------------------------------- */
   services: [
     {
@@ -187,10 +205,40 @@ export default {
       items: ['Thiết kế responsive', 'SEO cơ bản & chia sẻ mạng xã hội', 'Form liên hệ, bản đồ, mạng xã hội'],
     },
     {
+      title: 'Website bán hàng',
+      icon: 'fa-solid fa-cart-shopping',
+      desc: 'Cửa hàng online của riêng bạn: khách xem sản phẩm, đặt hàng; bạn quản lý đơn ở một nơi.',
+      items: ['Giỏ hàng & đặt hàng', 'Quản lý sản phẩm, đơn hàng', 'Thanh toán chuyển khoản, mã QR'],
+    },
+    {
       title: 'Ứng dụng web quản lý',
       icon: 'fa-solid fa-table-columns',
       desc: 'Phần mềm quản lý theo nghiệp vụ riêng: bán hàng (POS), trung tâm đào tạo, quản lý nội bộ.',
       items: ['Đăng nhập & phân quyền', 'Thống kê, báo cáo', 'In hoá đơn, xuất dữ liệu'],
+    },
+    {
+      title: 'Ứng dụng mobile',
+      icon: 'fa-solid fa-mobile-screen-button',
+      desc: 'Ứng dụng điện thoại cho khách hàng hoặc nhân viên, dùng chung dữ liệu với website của bạn.',
+      items: ['Android & iOS', 'Đồng bộ dữ liệu với website', 'Hỗ trợ đưa lên Google Play, App Store'],
+    },
+    {
+      title: 'Thiết kế giao diện & đồ hoạ',
+      icon: 'fa-solid fa-pen-ruler',
+      desc: 'Thiết kế giao diện dễ dùng, đúng màu sắc thương hiệu; làm mới website hoặc ứng dụng đã cũ.',
+      items: ['Giao diện website & ứng dụng (UI/UX)', 'Logo, banner, ảnh mạng xã hội', 'Làm mới giao diện cũ'],
+    },
+    {
+      title: 'Ứng dụng desktop',
+      icon: 'fa-solid fa-desktop',
+      desc: 'Phần mềm chạy trực tiếp trên máy tính Windows: tiện ích, công cụ nội bộ, phần mềm tại quầy.',
+      items: ['Cài đặt trên Windows', 'Tự động hoá thao tác lặp lại', 'Giao diện tiếng Việt / tiếng Anh'],
+    },
+    {
+      title: 'Chatbot AI & tự động hoá',
+      icon: 'fa-solid fa-robot',
+      desc: 'Đưa AI vào website và công việc hằng ngày: trả lời khách, xử lý việc lặp lại, gửi thông báo.',
+      items: ['Chatbot trả lời theo dữ liệu của bạn', 'Thông báo qua email, Telegram', 'Tự động hoá quy trình'],
     },
     {
       title: 'API & Backend',
@@ -204,13 +252,6 @@ export default {
       desc: 'Đưa sản phẩm lên chạy thật và giữ cho nó ổn định: VPS, tên miền, sửa lỗi, nâng cấp tính năng.',
       items: ['VPS Linux · Nginx · PM2', 'Render · Vercel', 'Sửa lỗi & nâng cấp'],
     },
-  ],
-  // Các bước làm việc với khách hàng
-  process: [
-    { title: 'Trao đổi yêu cầu', desc: 'Lắng nghe mục tiêu, tính năng cần có và ngân sách.' },
-    { title: 'Báo giá & kế hoạch', desc: 'Gửi phạm vi công việc, chi phí và mốc thời gian rõ ràng.' },
-    { title: 'Phát triển & demo', desc: 'Làm theo từng giai đoạn, gửi bản demo để bạn góp ý.' },
-    { title: 'Bàn giao & hỗ trợ', desc: 'Triển khai lên server, hướng dẫn sử dụng và hỗ trợ sau bàn giao.' },
   ],
   // Link đặt lịch gọi (vd https://cal.com/ten-ban). Để trống = ẩn nút đặt lịch.
   booking: { url: '' },

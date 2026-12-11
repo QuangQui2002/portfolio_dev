@@ -1,7 +1,7 @@
 <script setup>
 /* =====================================================================
  *  Trang chủ: tất cả các phần nằm trên 1 trang.
- *  Đổi route → cuộn tới đúng phần; /cv mở popup xem CV trên nền trang.
+ *  Đổi route → cuộn tới đúng phần; /cv (chỉ admin) mở popup xem CV trên nền trang.
  * ===================================================================== */
 import { watch, onMounted, onBeforeUnmount, nextTick } from 'vue';
 import { useRoute } from 'vue-router';
@@ -56,7 +56,7 @@ onBeforeUnmount(() => document.body.classList.remove('no-scroll'));
   <main>
     <HeroSection />
     <AboutSection />
-    <ExperienceSection />
+    <ExperienceSection v-if="cv.show?.experience" />
     <CertificatesSection v-if="cv.certificates?.length" />
     <SkillsSection />
     <ProjectsSection />
@@ -64,5 +64,5 @@ onBeforeUnmount(() => document.body.classList.remove('no-scroll'));
     <TestimonialsSection v-if="cv.testimonials?.length" />
     <ContactSection />
   </main>
-  <CvModal />
+  <CvModal v-if="route.name === 'cv'" />
 </template>

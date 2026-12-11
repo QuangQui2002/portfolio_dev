@@ -76,8 +76,6 @@ router.get(
       days,
       totals: {
         views: views.length,
-        cvDownloads: of('cv_download').length,
-        cvPrints: of('cv_print').length,
         chats: of('chat').length,
         quotes: of('quote').length,
       },

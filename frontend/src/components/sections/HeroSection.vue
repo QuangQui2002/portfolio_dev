@@ -1,17 +1,17 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue';
-import { useRouter } from 'vue-router';
-import { cv, profile, avatar, avatarOrPlaceholder, onBooted } from '@/store.js';
+import { cv, profile, avatar, avatarOrPlaceholder, onBooted, zaloUrl } from '@/store.js';
 import { t } from '@/i18n/index.js';
 import { useGoTo } from '@/composables/useSections.js';
+import ZaloIcon from '@/components/ZaloIcon.vue';
 
-const router = useRouter();
 const goTo = useGoTo();
 const P = profile;
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 const socials = computed(() => [
+  ...(zaloUrl.value ? [{ url: zaloUrl.value, zalo: true, label: t('contact.zalo') }] : []),
   ...P.value.links.map((l) => ({ url: l.url, icon: l.icon, label: l.label })),
   { url: `mailto:${P.value.email}`, icon: 'fa-solid fa-envelope', label: 'Email' },
 ]);
@@ -37,7 +37,7 @@ const codeLines = computed(() => {
     `  role: ${str(p.title)},`,
     `  focus: ${str(p.orientation)},`,
     `  stack: [${['Node.js', 'Express', 'MySQL'].map(str).join(', ')}],`,
-    `  location: ${str(p.location)},`,
+    ...(cv.value.show?.location ? [`  location: ${str(p.location)},`] : []),
     ...(ai.length ? [`  agents: [${ai.slice(0, 3).map(str).join(', ')}],`] : []),
     `  coffee: <span class="tok-b">Infinity</span>,`,
     `  openToWork: <span class="tok-b">true</span>`,
@@ -97,8 +97,7 @@ onBeforeUnmount(() => timers.forEach(clearTimeout));
         </div>
         <p v-reveal class="hero-intro" data-delay="3">{{ P.intro }}</p>
         <div v-reveal class="hero-cta" data-delay="4">
-          <button class="btn btn-primary" @click="router.push('/cv')"><i class="fa-solid fa-file-pdf"></i> {{ t('hero.exportPdf') }}</button>
-          <a class="btn btn-ghost" href="/projects" @click.prevent="goTo('/projects')"><i class="fa-solid fa-code"></i> {{ t('hero.viewProjects') }}</a>
+          <a class="btn btn-primary" href="/projects" @click.prevent="goTo('/projects')"><i class="fa-solid fa-code"></i> {{ t('hero.viewProjects') }}</a>
         </div>
         <div v-reveal class="hero-socials" data-delay="5">
           <a
@@ -110,7 +109,7 @@ onBeforeUnmount(() => timers.forEach(clearTimeout));
             rel="noopener"
             :aria-label="s.label"
             :title="s.label"
-          ><i :class="s.icon"></i></a>
+          ><ZaloIcon v-if="s.zalo" /><i v-else :class="s.icon"></i></a>
         </div>
       </div>
 

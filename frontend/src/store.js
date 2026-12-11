@@ -34,6 +34,10 @@ export async function loadData() {
 export const cv = computed(() => (locale.value === 'en' ? overlay(state.data, enData) : state.data));
 
 export const profile = computed(() => cv.value.profile);
+export const zaloUrl = computed(() => {
+  const so = String(cv.value.profile.zalo || '').replace(/\D/g, '');
+  return so ? `https://zalo.me/${so}` : '';
+});
 export const avatar = computed(() => avatarUrl(cv.value.profile));
 export const avatarOrPlaceholder = computed(() => avatar.value || avatarPlaceholder(cv.value.profile.name));
 

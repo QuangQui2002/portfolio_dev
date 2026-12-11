@@ -11,6 +11,7 @@ import NavBar from '@/components/NavBar.vue';
 import SiteFooter from '@/components/SiteFooter.vue';
 import ToastMsg from '@/components/ToastMsg.vue';
 import CommandPalette from '@/components/CommandPalette.vue';
+import ZaloButton from '@/components/ZaloButton.vue';
 
 // Chatbot chỉ tải code khi backend bật tính năng này
 const ChatWidget = defineAsyncComponent(() => import('@/components/ChatWidget.vue'));
@@ -63,6 +64,7 @@ router.afterEach((to, from) => {
     <RouterView />
     <SiteFooter />
     <CommandPalette />
+    <ZaloButton />
     <ChatWidget v-if="state.features.chat" />
   </template>
   <ToastMsg />

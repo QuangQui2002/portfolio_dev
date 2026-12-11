@@ -49,7 +49,7 @@ create table if not exists public.guestbook (
 -- ---------- Thống kê truy cập (không lưu IP, không cookie) ----------
 create table if not exists public.events (
   id          bigint generated always as identity primary key,
-  type        text not null,                  -- view | cv_download | cv_print | chat | quote
+  type        text not null,                  -- view | chat | quote
   path        text not null default '/',
   ref         text not null default '',       -- tên miền trang giới thiệu
   created_at  timestamptz not null default now()

@@ -3,6 +3,8 @@
  *  khi chuyển trang. Bản HTML tạo sẵn lúc build (scripts/prerender.mjs)
  *  đã có sẵn các thẻ này cho Google / Facebook / Zalo đọc.
  * ===================================================================== */
+import data from '@/data/cv-data.js';
+
 function setTag(attr, key, content) {
   let el = document.head.querySelector(`meta[${attr}="${key}"]`);
   if (!content) return el?.remove();
@@ -36,5 +38,6 @@ export function setHead({ title, description, image, type = 'website' }) {
     canonical.rel = 'canonical';
     document.head.appendChild(canonical);
   }
-  canonical.href = url;
+  // Luôn trỏ về tên miền chính, kể cả khi mở qua địa chỉ *.onrender.com
+  canonical.href = (data.siteUrl || location.origin) + location.pathname;
 }

@@ -3,18 +3,21 @@ import { computed } from 'vue';
 import { cv } from '@/store.js';
 import { t } from '@/i18n/index.js';
 import SectionHead from '@/components/SectionHead.vue';
+import { sectionIndex } from '@/router/sections.js';
+import TechLogo from '@/components/TechLogo.vue';
 
-// Dải chữ chạy: lặp 2 lần để cuộn liền mạch
-const marquee = computed(() => {
+// 2 hàng logo chạy ngược chiều nhau. Mỗi hàng lặp 4 lần để luôn kín màn hình rộng và nối liền mạch
+const rows = computed(() => {
   const all = cv.value.skills.flatMap((s) => s.items);
-  return [...all, ...all];
+  const half = Math.ceil(all.length / 2);
+  return [all.slice(0, half), all.slice(half)].map((r) => [...r, ...r, ...r, ...r]);
 });
 </script>
 
 <template>
   <section id="skills" class="section">
     <div class="container">
-      <SectionHead index="03" :title="t('skills.title')" code="tech_stack" />
+      <SectionHead :index="sectionIndex('skills')" :title="t('skills.title')" code="tech_stack" />
       <div class="skills-grid">
         <div
           v-for="(s, i) in cv.skills"
@@ -29,14 +32,14 @@ const marquee = computed(() => {
             <h3>{{ s.group }}</h3>
           </div>
           <div class="tags">
-            <span v-for="t in s.items" :key="t" class="tag">{{ t }}</span>
+            <span v-for="name in s.items" :key="name" class="tag tag-tech"><TechLogo :name="name" />{{ name }}</span>
           </div>
         </div>
       </div>
     </div>
     <div class="marquee" aria-hidden="true">
-      <div class="marquee-track">
-        <span v-for="(t, i) in marquee" :key="i">{{ t }}</span>
+      <div v-for="(row, r) in rows" :key="r" class="marquee-track" :class="{ back: r === 1 }">
+        <span v-for="(name, i) in row" :key="i" class="tech-pill"><TechLogo :name="name" />{{ name }}</span>
       </div>
     </div>
   </section>

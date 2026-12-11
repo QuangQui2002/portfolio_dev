@@ -85,9 +85,34 @@ export default {
       items: ['Responsive design', 'Basic SEO & social sharing', 'Contact form, maps, social links'],
     },
     {
+      title: 'Online stores',
+      desc: 'Your own online shop: customers browse and order, you manage every order in one place.',
+      items: ['Cart & checkout', 'Product & order management', 'Bank transfer & QR payments'],
+    },
+    {
       title: 'Web management apps',
       desc: 'Software tailored to your workflow: point of sale, training centers, internal tools.',
       items: ['Sign-in & roles', 'Reports & statistics', 'Receipt printing, data export'],
+    },
+    {
+      title: 'Mobile apps',
+      desc: 'Phone apps for your customers or staff, sharing the same data as your website.',
+      items: ['Android & iOS', 'Data synced with your website', 'Help publishing to Google Play & App Store'],
+    },
+    {
+      title: 'UI & graphic design',
+      desc: 'Easy-to-use interfaces that match your brand, plus a fresh look for older sites and apps.',
+      items: ['Website & app design (UI/UX)', 'Logos, banners, social media images', 'Redesign of existing interfaces'],
+    },
+    {
+      title: 'Desktop apps',
+      desc: 'Software that runs directly on Windows: utilities, internal tools, counter software.',
+      items: ['Installs on Windows', 'Automates repetitive tasks', 'Vietnamese / English interface'],
+    },
+    {
+      title: 'AI chatbots & automation',
+      desc: 'Bring AI to your website and daily work: answer customers, handle repetitive tasks, send alerts.',
+      items: ['Chatbot that answers from your own data', 'Email & Telegram notifications', 'Workflow automation'],
     },
     {
       title: 'APIs & backend',
@@ -99,12 +124,6 @@ export default {
       desc: 'Get your product running in production and keep it healthy: VPS, domains, bug fixes, new features.',
       items: ['Linux VPS · Nginx · PM2', 'Render · Vercel', 'Fixes & upgrades'],
     },
-  ],
-  process: [
-    { title: 'Discovery', desc: 'Understand your goals, must-have features and budget.' },
-    { title: 'Quote & plan', desc: 'A clear scope, price and timeline.' },
-    { title: 'Build & demo', desc: 'Built in stages, with demos for your feedback.' },
-    { title: 'Launch & support', desc: 'Deployed to production, with a walkthrough and post-launch support.' },
   ],
 
   uses: [

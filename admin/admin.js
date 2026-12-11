@@ -13,6 +13,8 @@ const store = reactive({
   user: '',
   toasts: [],
   unread: 0,
+  blog: false, // blog có đang bật không (show.blog trong cv-data.js)
+  guestbook: false, // sổ lưu bút có đang bật không
 });
 
 function setToken(t) {
@@ -182,7 +184,7 @@ const LoginView = {
       <form class="login-card" @submit.prevent="submit">
         <span class="login-logo">&lt;Q/&gt; admin</span>
         <h1>Đăng nhập quản trị</h1>
-        <p>Blog, tin nhắn và thống kê website</p>
+        <p>Tin nhắn và thống kê website</p>
         <label class="field"><span class="lbl">Tài khoản</span><input v-model="form.username" autocomplete="username" required autofocus /></label>
         <label class="field"><span class="lbl">Mật khẩu</span><input v-model="form.password" type="password" autocomplete="current-password" required /></label>
         <div class="err" v-if="error">{{ error }}</div>
@@ -205,17 +207,20 @@ const DashboardView = {
     });
     watch(days, loadAnalytics);
     const maxDaily = computed(() => Math.max(1, ...(an.value?.daily || []).map((d) => d.count)));
-    return { stats, an, days, maxDaily };
+    return { store, stats, an, days, maxDaily };
   },
   template: `
     <div>
       <div class="page-head"><div><h1>Tổng quan</h1><p>Chào mừng quay lại 👋</p></div>
-        <div class="actions"><a class="btn" href="/" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square"></i> Xem website</a></div>
+        <div class="actions">
+          <a class="btn" href="/" target="_blank"><i class="fa-solid fa-arrow-up-right-from-square"></i> Xem website</a>
+          <a class="btn btn-primary" href="/cv" target="_blank"><i class="fa-solid fa-file-pdf"></i> Xuất CV</a>
+        </div>
       </div>
       <div class="stats" v-if="stats">
-        <div class="stat"><b>{{ stats.posts }}</b><span>Bài viết ({{ stats.drafts }} nháp)</span></div>
+        <div v-if="store.blog" class="stat"><b>{{ stats.posts }}</b><span>Bài viết ({{ stats.drafts }} nháp)</span></div>
         <div class="stat"><b>{{ stats.messages }}</b><span>Tin nhắn ({{ stats.unread }} chưa đọc)</span></div>
-        <div class="stat"><b>{{ stats.guestbook }}</b><span>Lời nhắn sổ lưu bút</span></div>
+        <div v-if="store.guestbook" class="stat"><b>{{ stats.guestbook }}</b><span>Lời nhắn sổ lưu bút</span></div>
       </div>
 
       <div class="panel" v-if="an">
@@ -226,8 +231,7 @@ const DashboardView = {
         </h2>
         <div class="stats">
           <div class="stat"><b>{{ an.totals.views }}</b><span>Lượt xem trang</span></div>
-          <div class="stat"><b>{{ an.totals.cvDownloads }}</b><span>Lượt tải CV PDF</span></div>
-          <div class="stat"><b>{{ an.totals.cvPrints }}</b><span>Lượt in / lưu CV</span></div>
+          <div class="stat"><b>{{ an.totals.quotes }}</b><span>Yêu cầu báo giá</span></div>
           <div class="stat"><b>{{ an.totals.chats }}</b><span>Câu hỏi chatbot</span></div>
         </div>
         <div class="bars" :title="'Lượt xem mỗi ngày'">
@@ -242,9 +246,9 @@ const DashboardView = {
       <div class="panel">
         <h2><i class="fa-solid fa-lightbulb"></i> Hướng dẫn nhanh</h2>
         <ul class="hint-list">
-          <li><b>Blog</b>: viết bài bằng Markdown, lưu nháp trước rồi bật <b>Đăng công khai</b> khi xong.</li>
+          <li v-if="store.blog"><b>Blog</b>: viết bài bằng Markdown, lưu nháp trước rồi bật <b>Đăng công khai</b> khi xong.</li>
           <li><b>Tin nhắn</b>: liên hệ và yêu cầu báo giá gửi từ website.</li>
-          <li><b>Sổ lưu bút</b>: ẩn hoặc xoá lời nhắn không phù hợp.</li>
+          <li><b>Xuất CV</b>: mở bản CV A4 để tải PDF hoặc in (có tiếng Việt và tiếng Anh). Chỉ bạn mở được sau khi đăng nhập.</li>
           <li>Hồ sơ, kinh nghiệm, kỹ năng, dự án: sửa trong <code>frontend/src/data/cv-data.js</code> rồi push lên GitHub.</li>
         </ul>
       </div>
@@ -452,7 +456,9 @@ const App = {
     onMounted(async () => {
       // Server đang chạy DATA_SOURCE=static → trang quản trị tắt
       try {
-        const h = await api('/health');
+        const h = await api('/config');
+        store.blog = !!h.features?.posts;
+        store.guestbook = !!h.features?.guestbook;
         if (h.dataSource !== 'supabase') {
           disabled.value = true;
           ready.value = true;
@@ -478,7 +484,10 @@ const App = {
       store.user = '';
     };
     const onLogin = () => api('/admin/stats').then((s) => (store.unread = s.unread)).catch(() => {});
-    return { store, ready, disabled, view, menuOpen, NAV, logout, onLogin };
+    const nav = computed(() => NAV.filter((n) => (n.id !== 'posts' || store.blog) && (n.id !== 'guestbook' || store.guestbook)));
+    // Mở link của mục đang tắt (vd #/posts) → về Tổng quan
+    const current = computed(() => (nav.value.some((n) => n.id === view.value) ? view.value : 'dashboard'));
+    return { store, ready, disabled, view: current, menuOpen, nav, logout, onLogin };
   },
   template: `
     <div v-if="!ready" class="boot-screen"><div class="spinner"></div></div>
@@ -494,10 +503,11 @@ const App = {
     <div v-else class="shell">
       <nav class="side" :class="{ open: menuOpen }">
         <div class="side-brand"><span class="mono">&lt;Q/&gt;</span> Quản trị website</div>
-        <a v-for="n in NAV" :key="n.id" :href="'#/' + n.id" :class="{ active: view === n.id }">
+        <a v-for="n in nav" :key="n.id" :href="'#/' + n.id" :class="{ active: view === n.id }">
           <i :class="n.icon"></i> {{ n.label }}
           <span v-if="n.id === 'messages' && store.unread" class="badge">{{ store.unread }}</span>
         </a>
+        <a href="/cv" target="_blank"><i class="fa-solid fa-file-pdf"></i> Xuất CV</a>
         <div class="side-foot">
           <div class="side-user">Đăng nhập: <b>{{ store.user }}</b></div>
           <a href="/" target="_blank"><i class="fa-solid fa-globe"></i> Xem website</a>

@@ -5,16 +5,18 @@
  * ===================================================================== */
 import { computed, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
-import { projects, findProject, toast } from '@/store.js';
+import { cv, projects, findProject, toast } from '@/store.js';
 import { placeholder } from '@/lib/images.js';
 import { LANG_COLORS } from '@/lib/lang-colors.js';
 import { t } from '@/i18n/index.js';
 import ProjectGallery from '@/components/ProjectGallery.vue';
+import TechLogo from '@/components/TechLogo.vue';
 
 const route = useRoute();
 const router = useRouter();
 
 const project = computed(() => findProject(route.params.slug));
+const showGithub = computed(() => !!(cv.value.show?.projectGithub && project.value?.github));
 const images = computed(() => {
   const p = project.value;
   if (!p) return [];
@@ -68,8 +70,8 @@ const neighbours = computed(() => {
         <div v-if="meta.length" class="case-meta">
           <span v-for="m in meta" :key="m.key"><i :class="m.icon"></i><small>{{ t(`project.${m.key}`) }}</small>{{ m.value }}</span>
         </div>
-        <div class="case-actions">
-          <a v-if="project.github" class="btn btn-ghost btn-sm" :href="project.github" target="_blank" rel="noopener">
+        <div v-if="showGithub || project.demo" class="case-actions">
+          <a v-if="showGithub" class="btn btn-ghost btn-sm" :href="project.github" target="_blank" rel="noopener">
             <i class="fa-brands fa-github"></i> {{ t('project.source') }}
           </a>
           <a v-if="project.demo" class="btn btn-primary btn-sm" :href="project.demo" target="_blank" rel="noopener">
@@ -122,12 +124,12 @@ const neighbours = computed(() => {
         <aside class="case-side">
           <div class="card case-card">
             <h3>{{ t('project.stack') }}</h3>
-            <div class="tags"><span v-for="(tg, i) in project.tech" :key="i" class="tag">{{ tg }}</span></div>
+            <div class="tags"><span v-for="(tg, i) in project.tech" :key="i" class="tag tag-tech"><TechLogo :name="tg" />{{ tg }}</span></div>
           </div>
           <div class="card case-card case-cta">
             <h3>{{ t('project.ctaTitle') }}</h3>
             <p>{{ t('project.ctaText') }}</p>
-            <RouterLink to="/services" class="btn btn-primary btn-sm"><i class="fa-solid fa-file-invoice-dollar"></i> {{ t('project.ctaBtn') }}</RouterLink>
+            <RouterLink to="/contact" class="btn btn-primary btn-sm"><i class="fa-solid fa-file-invoice-dollar"></i> {{ t('project.ctaBtn') }}</RouterLink>
           </div>
         </aside>
       </div>

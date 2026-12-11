@@ -4,6 +4,7 @@ import { cv } from '@/store.js';
 import { t } from '@/i18n/index.js';
 import { useScrollY } from '@/composables/useScrollY.js';
 import SectionHead from '@/components/SectionHead.vue';
+import { sectionIndex } from '@/router/sections.js';
 
 const expTl = ref(null);
 const eduTl = ref(null);
@@ -25,7 +26,7 @@ watch(scrollY, updateProgress);
 <template>
   <section id="experience" class="section">
     <div class="container">
-      <SectionHead index="02" :title="t('exp.title')" code="journey" />
+      <SectionHead :index="sectionIndex('experience')" :title="t('exp.title')" code="journey" />
       <div class="journey-grid">
         <div class="journey-col">
           <h3 v-reveal class="col-title"><i class="fa-solid fa-briefcase"></i> {{ t('exp.work') }}</h3>

@@ -1,5 +1,5 @@
 /* =====================================================================
- *  Thống kê truy cập: lượt xem, lượt tải / in CV, câu hỏi chatbot…
+ *  Thống kê truy cập: lượt xem, câu hỏi chatbot, yêu cầu báo giá.
  *  Chỉ gửi khi backend bật thống kê (chế độ Supabase). Không cookie, không định danh.
  * ===================================================================== */
 import { state } from '@/store.js';

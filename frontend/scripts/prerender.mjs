@@ -6,7 +6,7 @@
  *    dist/about.html, dist/projects/passbee.html, dist/blog/<slug>.html …
  *    dist/sitemap.xml, dist/robots.txt
  *
- *  Địa chỉ website (để link tuyệt đối): biến môi trường SITE_URL
+ *  Địa chỉ website (để link tuyệt đối): `siteUrl` trong src/data/cv-data.js, nếu trống thì lấy SITE_URL
  *  (Render: tự lấy RENDER_EXTERNAL_URL; Vercel: VERCEL_PROJECT_PRODUCTION_URL).
  * ===================================================================== */
 import fs from 'node:fs';
@@ -19,14 +19,15 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.join(ROOT, 'dist');
 const SRC = path.join(ROOT, 'src');
 
+const data = (await import(pathToFileURL(path.join(SRC, 'data/cv-data.js')).href)).default;
 const SITE = (
+  data.siteUrl ||
   process.env.SITE_URL ||
   process.env.VITE_SITE_URL ||
   process.env.RENDER_EXTERNAL_URL ||
   (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : '')
 ).replace(/\/$/, '');
 
-const data = (await import(pathToFileURL(path.join(SRC, 'data/cv-data.js')).href)).default;
 const template = fs.readFileSync(path.join(DIST, 'index.html'), 'utf8');
 const assets = fs.readdirSync(path.join(DIST, 'assets'));
 
@@ -95,7 +96,7 @@ const person = {
   name: P.name,
   jobTitle: P.title,
   email: `mailto:${P.email}`,
-  address: { '@type': 'PostalAddress', addressLocality: P.location },
+  ...(data.show?.location ? { address: { '@type': 'PostalAddress', addressLocality: P.location } } : {}),
   sameAs: P.links.map((l) => l.url),
   ...(SITE ? { url: SITE } : {}),
 };
@@ -104,16 +105,15 @@ const pages = [
   // index.html cũng là trang dự phòng cho mọi đường dẫn khác → không chèn nội dung riêng
   { url: '/', jsonLd: person },
   { url: '/about', title: 'Giới thiệu' },
-  { url: '/experience', title: 'Học vấn & Kinh nghiệm' },
+  ...(data.show?.experience ? [{ url: '/experience', title: 'Học vấn & Kinh nghiệm' }] : []),
   { url: '/skills', title: 'Kỹ năng' },
   { url: '/projects', title: 'Dự án', description: `Các dự án của ${P.name}: ${data.projects.map((p) => p.name).join(', ')}.` },
   { url: '/services', title: 'Dịch vụ', description: (data.services || []).map((s) => s.title).join(' · ') },
   { url: '/contact', title: 'Liên hệ', description: `Liên hệ ${P.name}: ${P.email}` },
-  { url: '/cv', title: 'Xem & xuất CV' },
-  { url: '/uses', title: 'Công cụ tôi dùng' },
-  { url: '/now', title: 'Bây giờ mình đang làm gì?' },
-  { url: '/guestbook', title: 'Sổ lưu bút' },
-  { url: '/blog', title: 'Blog' },
+  ...(data.show?.uses ? [{ url: '/uses', title: 'Công cụ tôi dùng' }] : []),
+  ...(data.show?.now ? [{ url: '/now', title: 'Bây giờ mình đang làm gì?' }] : []),
+  ...(data.show?.guestbook ? [{ url: '/guestbook', title: 'Sổ lưu bút' }] : []),
+  ...(data.show?.blog ? [{ url: '/blog', title: 'Blog' }] : []),
 ];
 
 for (const p of data.projects) {
@@ -127,7 +127,7 @@ for (const p of data.projects) {
 }
 
 const blogDir = path.join(SRC, 'content/blog');
-const posts = fs.existsSync(blogDir)
+const posts = data.show?.blog && fs.existsSync(blogDir)
   ? fs
       .readdirSync(blogDir)
       .filter((f) => f.endsWith('.md'))
@@ -160,7 +160,7 @@ for (const page of pages) write(page.url, render(page));
 if (SITE) {
   const today = new Date().toISOString().slice(0, 10);
   const urls = pages
-    .filter((p) => !['/cv', '/guestbook'].includes(p.url))
+    .filter((p) => p.url !== '/guestbook')
     .map((p) => `  <url><loc>${esc(abs(p.url))}</loc><lastmod>${today}</lastmod></url>`)
     .join('\n');
   fs.writeFileSync(path.join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`);

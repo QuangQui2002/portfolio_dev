@@ -5,9 +5,8 @@
  * ===================================================================== */
 import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
-import { ui, state, cv, projects, profile, toast } from '@/store.js';
+import { ui, state, cv, projects, profile, toast, zaloUrl } from '@/store.js';
 import { SECTIONS, PAGES } from '@/router/sections.js';
-import { listPosts } from '@/lib/blog.js';
 import { useGoTo } from '@/composables/useSections.js';
 import { t, toggleLocale } from '@/i18n/index.js';
 
@@ -42,7 +41,6 @@ const items = computed(() => {
     run: () => router.push(`/blog/${p.slug}`),
   }));
   const actions = [
-    { icon: 'fa-solid fa-file-pdf', label: t('nav.cv'), hint: '/cv', run: () => router.push('/cv') },
     { icon: 'fa-solid fa-language', label: t('palette.toggleLang'), hint: 'lang', run: toggleLocale },
     {
       icon: 'fa-solid fa-copy',
@@ -53,6 +51,7 @@ const items = computed(() => {
         toast(t('palette.copied'));
       },
     },
+    zaloUrl.value && { icon: 'fa-solid fa-comment-dots', label: t('contact.zalo'), hint: 'zalo', run: () => window.open(zaloUrl.value, '_blank', 'noopener') },
     { icon: 'fa-brands fa-github', label: t('palette.openGithub'), hint: `@${cv.value.github.username}`, run: () => window.open(`https://github.com/${cv.value.github.username}`, '_blank', 'noopener') },
     state.features.chat && { icon: 'fa-solid fa-robot', label: t('palette.chat'), hint: 'ai', run: () => (ui.chat = true) },
   ]
@@ -83,7 +82,9 @@ watch(
     if (open) {
       query.value = '';
       active.value = 0;
-      listPosts(state.features.posts).then((list) => (postList.value = list));
+      if (cv.value.show?.blog) {
+        import('@/lib/blog.js').then((m) => m.listPosts(state.features.posts)).then((list) => (postList.value = list));
+      }
       await nextTick();
       input.value?.focus();
     }

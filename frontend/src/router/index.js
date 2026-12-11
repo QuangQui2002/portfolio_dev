@@ -2,23 +2,27 @@
  *  ROUTER — toàn bộ đường dẫn của website
  *
  *  Trang chủ (1 trang cuộn liền mạch, mỗi phần có URL riêng):
- *    /  /about  /experience  /skills  /projects  /services  /contact
- *    /cv                Xem trước & xuất CV PDF (popup trên trang chủ)
+ *    /  /about  /skills  /projects  /services  /contact
+ *    /cv                Xem trước & xuất CV PDF — chỉ mở được khi đã đăng nhập /admin
  *
  *  Trang riêng:
  *    /projects/:slug    Case study 1 dự án, vd /projects/passbee
- *    /blog              Danh sách bài viết
- *    /blog/:slug        1 bài viết
- *    /uses              Công cụ đang dùng
- *    /now               Đang làm gì
- *    /guestbook         Sổ lưu bút
+ *    /blog /blog/:slug /experience /uses /now /guestbook   đang ẩn, bật lại ở `show` trong src/data/cv-data.js
  *    (còn lại)          Trang 404
  * ===================================================================== */
 import { createRouter, createWebHistory } from 'vue-router';
 import HomeView from '@/views/HomeView.vue';
-import { SECTIONS } from './sections.js';
+import data from '@/data/cv-data.js';
+import { SECTIONS, PAGES } from './sections.js';
+import { isAdmin } from '@/lib/admin.js';
 
 const page = (meta) => ({ page: true, ...meta });
+const EXTRA_PAGES = {
+  blog: () => import('@/views/BlogListView.vue'),
+  uses: () => import('@/views/UsesView.vue'),
+  now: () => import('@/views/NowView.vue'),
+  guestbook: () => import('@/views/GuestbookView.vue'),
+};
 
 const routes = [
   ...SECTIONS.map((s) => ({
@@ -27,15 +31,21 @@ const routes = [
     component: HomeView,
     meta: { section: s.id, title: s.id === 'home' ? '' : s.label },
   })),
-  { path: '/cv', name: 'cv', component: HomeView, meta: { modal: 'cv', title: 'nav.cv' } },
+  {
+    path: '/cv',
+    name: 'cv',
+    component: HomeView,
+    meta: { modal: 'cv', title: 'nav.cv' },
+    // Người ngoài mở /cv sẽ thấy trang 404
+    beforeEnter: async () => (await isAdmin()) || { name: 'not-found', params: { pathMatch: ['cv'] } },
+  },
 
   { path: '/projects/:slug', name: 'project', component: () => import('@/views/ProjectView.vue'), meta: page() },
-  { path: '/blog', name: 'blog', component: () => import('@/views/BlogListView.vue'), meta: page({ title: 'nav.blog' }) },
-  { path: '/blog/:slug', name: 'post', component: () => import('@/views/BlogPostView.vue'), meta: page() },
-  { path: '/uses', name: 'uses', component: () => import('@/views/UsesView.vue'), meta: page({ title: 'nav.uses' }) },
-  { path: '/now', name: 'now', component: () => import('@/views/NowView.vue'), meta: page({ title: 'nav.now' }) },
-  { path: '/guestbook', name: 'guestbook', component: () => import('@/views/GuestbookView.vue'), meta: page({ title: 'nav.guestbook' }) },
+  ...(data.show?.blog ? [{ path: '/blog/:slug', name: 'post', component: () => import('@/views/BlogPostView.vue'), meta: page() }] : []),
+  ...PAGES.map((p) => ({ path: p.path, name: p.id, component: EXTRA_PAGES[p.id], meta: page({ title: p.label }) })),
 
+  // Phần kinh nghiệm đang ẩn → link cũ dẫn về Giới thiệu
+  ...(data.show?.experience ? [] : [{ path: '/experience', redirect: '/about' }]),
   // Link cũ của bản HTML thuần
   { path: '/index.html', redirect: '/' },
   {

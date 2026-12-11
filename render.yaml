@@ -2,7 +2,7 @@
 # Express phục vụ: trang CV Vue đã build (frontend/dist), API (/api) và trang quản trị (/admin)
 #
 # Nội dung CV luôn lấy từ frontend/src/data/cv-data.js. Mặc định KHÔNG cần Supabase.
-# Khi muốn bật trang /admin (blog, tin nhắn, sổ lưu bút, thống kê):
+# Khi muốn bật trang /admin (tin nhắn, thống kê):
 #   Dashboard → Environment: đổi DATA_SOURCE=supabase và thêm
 #   SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, ADMIN_USERNAME, ADMIN_PASSWORD, JWT_SECRET
 #   (xem backend/.env.example).

@@ -19,9 +19,10 @@ function knowledge(d) {
     `Tên: ${p.name}`,
     `Chức danh: ${p.title} — định hướng ${p.orientation}`,
     `Giới thiệu: ${p.summary}`,
-    `Địa điểm: ${p.location}`,
+    d.show?.location && `Địa điểm: ${p.location}`,
     `Email: ${p.email}`,
-    p.phone && `Điện thoại: ${p.phone}`,
+    p.zalo && 'Zalo: bấm nút Zalo ở góc phải dưới của website',
+    d.show?.phone && p.phone && `Điện thoại: ${p.phone}`,
     ...p.links.map((l) => `${l.label}: ${l.url}`),
     '',
     'KINH NGHIỆM:',
@@ -37,7 +38,7 @@ function knowledge(d) {
     ...d.projects.map(
       (pr) =>
         `- ${pr.name} [${(pr.tech || []).join(', ')}]: ${pr.description} ${(pr.highlights || []).join(' ')}` +
-        `${pr.role ? ` Vai trò: ${pr.role}.` : ''}${pr.github ? ` GitHub: ${pr.github}` : ''}`
+        `${pr.role ? ` Vai trò: ${pr.role}.` : ''}${d.show?.projectGithub && pr.github ? ` GitHub: ${pr.github}` : ''}`
     ),
   ];
   if (d.services?.length) {
@@ -55,7 +56,7 @@ Cách trả lời:
 - Chỉ dựa vào thông tin trong phần HỒ SƠ bên dưới. Điều gì hồ sơ không nói tới thì nói rõ là chưa có thông tin, rồi gợi ý liên hệ trực tiếp qua email ${d.profile.email} hoặc trang /contact. Không suy đoán, không bịa số liệu, tên công ty hay mức lương.
 - Trả lời bằng đúng ngôn ngữ khách dùng (tiếng Việt hoặc tiếng Anh).
 - Ngắn gọn: thường 2–5 câu, dùng gạch đầu dòng khi liệt kê. Không dùng tiêu đề Markdown.
-- Khi nhắc tới dự án, có thể gợi ý đường dẫn /projects/<tên-thư-mục> để xem chi tiết; báo giá dịch vụ ở /services.
+- Khi nhắc tới dự án, có thể gợi ý đường dẫn /projects/<tên-thư-mục> để xem chi tiết; xem dịch vụ ở /services, hỏi báo giá ở /contact.
 - Câu hỏi không liên quan tới ${d.profile.name} (viết code hộ, kiến thức chung…): từ chối nhẹ nhàng trong một câu và quay lại chủ đề.
 
 HỒ SƠ:

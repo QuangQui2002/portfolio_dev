@@ -4,7 +4,7 @@
  *
  *    GET  /api/config                 tính năng đang bật
  *    POST /api/contact                liên hệ / yêu cầu báo giá
- *    POST /api/track                  thống kê lượt xem, lượt tải CV
+ *    POST /api/track                  thống kê lượt xem
  *    GET  /api/github                 hoạt động GitHub (cache 1 giờ)
  *    POST /api/chat                   chatbot "Hỏi về tôi" (stream SSE)
  *    GET  /api/posts, /api/posts/:slug   bài viết đăng từ trang quản trị
@@ -30,19 +30,22 @@ const limiter = (windowMin, limit, error) =>
 const db = async () => (env.useSupabase ? await import('../lib/supabase.js') : null);
 
 /* ---------- Tính năng đang bật ---------- */
-router.get('/config', (req, res) => {
+// Blog còn phụ thuộc công tắc `show.blog` trong frontend/src/data/cv-data.js
+const blogOn = async () => features.posts && !!(await getContent()).show?.blog;
+
+router.get('/config', ah(async (req, res) => {
   res.set('Cache-Control', 'no-cache').json({
     dataSource: env.dataSource,
     features: {
       contact: features.contact,
       analytics: features.analytics,
-      posts: features.posts,
+      posts: await blogOn(),
       chat: features.chat,
       guestbook: features.guestbook,
       github: true,
     },
   });
-});
+}));
 
 /* =====================================================================
  *  LIÊN HỆ + YÊU CẦU BÁO GIÁ
@@ -79,7 +82,7 @@ router.post(
 /* =====================================================================
  *  THỐNG KÊ (không cookie, không lưu IP)
  * ===================================================================== */
-const EVENT_TYPES = ['view', 'cv_download', 'cv_print', 'chat', 'quote'];
+const EVENT_TYPES = ['view', 'chat', 'quote'];
 const BOT_UA = /bot|crawl|spider|slurp|preview|headless|lighthouse|facebookexternalhit|zalo/i;
 
 router.post(
@@ -205,8 +208,8 @@ router.post(
 router.get(
   '/posts',
   ah(async (req, res) => {
+    if (!(await blogOn())) return res.json([]);
     const lib = await db();
-    if (!lib) return res.json([]);
     const rows = lib.unwrap(
       await lib.supabase
         .from('posts')
@@ -221,8 +224,8 @@ router.get(
 router.get(
   '/posts/:slug',
   ah(async (req, res) => {
+    if (!(await blogOn())) throw new HttpError(404, 'Không tìm thấy bài viết');
     const lib = await db();
-    if (!lib) throw new HttpError(404, 'Không tìm thấy bài viết');
     const row = lib.unwrap(
       await lib.supabase.from('posts').select('*').eq('slug', req.params.slug).eq('published', true).maybeSingle()
     );

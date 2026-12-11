@@ -7,6 +7,7 @@ import { env, assertSupabaseEnv, assertAdminEnv } from './config/env.js';
 import fs from 'node:fs';
 import { errorHandler, notFound } from './middleware/error.js';
 import { startKeepAlive } from './lib/keep-alive.js';
+import { getContent } from './services/content.service.js';
 
 // Chỉ nạp code Supabase/admin khi bật DATA_SOURCE=supabase
 if (env.useSupabase) {
@@ -104,11 +105,11 @@ app.get('/admin/*', (req, res) => res.sendFile(path.join(ADMIN_DIR, 'index.html'
 
 // Bài blog đăng từ /admin không có HTML tạo sẵn lúc build → chèn tiêu đề, mô tả, ảnh khi có người mở
 // (Facebook, Zalo, Google đọc các thẻ này mà không chạy JavaScript).
-if (env.useSupabase) {
+if (env.useSupabase && (await getContent()).show?.blog) {
   const { postPage } = await import('./services/post-page.service.js');
   app.get('/blog/:slug', async (req, res, next) => {
     try {
-      const html = await postPage(req.params.slug, { indexHtml: INDEX_HTML, origin: env.siteUrl || `${req.protocol}://${req.get('host')}` });
+      const html = await postPage(req.params.slug, { indexHtml: INDEX_HTML, origin: (await getContent()).siteUrl || env.siteUrl || `${req.protocol}://${req.get('host')}` });
       if (html) return res.set('Cache-Control', 'no-cache').type('html').send(html);
     } catch (err) {
       console.warn('[blog]', err.message);

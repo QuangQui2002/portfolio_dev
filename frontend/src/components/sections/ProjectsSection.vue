@@ -5,6 +5,8 @@ import { cv, projects } from '@/store.js';
 import { placeholder } from '@/lib/images.js';
 import { t } from '@/i18n/index.js';
 import SectionHead from '@/components/SectionHead.vue';
+import TechLogo from '@/components/TechLogo.vue';
+import { sectionIndex } from '@/router/sections.js';
 import GithubActivity from '@/components/GithubActivity.vue';
 import { LANG_COLORS } from '@/lib/lang-colors.js';
 
@@ -35,7 +37,7 @@ const fadeIn = (e) => (e.target.style.opacity = 1);
 <template>
   <section id="projects" class="section">
     <div class="container">
-      <SectionHead index="04" :title="t('projects.title')" code="projects" />
+      <SectionHead :index="sectionIndex('projects')" :title="t('projects.title')" code="projects" />
 
       <div v-reveal class="filters">
         <button
@@ -81,9 +83,9 @@ const fadeIn = (e) => (e.target.style.opacity = 1);
               <a :href="`/projects/${p.slug}`" class="project-title-link" tabindex="-1" @click.prevent>{{ p.name }}</a>
             </h3>
             <p>{{ p.description }}</p>
-            <div class="tags"><span v-for="(tg, k) in p.tech" :key="k" class="tag">{{ tg }}</span></div>
-            <div class="project-links">
-              <a v-if="p.github" class="icon-link" :href="p.github" target="_blank" rel="noopener" aria-label="GitHub" @click.stop>
+            <div class="tags"><span v-for="(tg, k) in p.tech" :key="k" class="tag tag-tech"><TechLogo :name="tg" />{{ tg }}</span></div>
+            <div v-if="(cv.show?.projectGithub && p.github) || p.demo" class="project-links">
+              <a v-if="cv.show?.projectGithub && p.github" class="icon-link" :href="p.github" target="_blank" rel="noopener" aria-label="GitHub" @click.stop>
                 <i class="fa-brands fa-github"></i>
               </a>
               <a v-if="p.demo" class="icon-link" :href="p.demo" target="_blank" rel="noopener" aria-label="Demo" @click.stop>
@@ -94,9 +96,9 @@ const fadeIn = (e) => (e.target.style.opacity = 1);
         </article>
       </div>
 
-      <GithubActivity />
+      <GithubActivity v-if="cv.show?.github" />
 
-      <div v-reveal class="projects-more">
+      <div v-if="cv.show?.projectGithub" v-reveal class="projects-more">
         <a class="btn btn-ghost" :href="`https://github.com/${cv.github.username}?tab=repositories`" target="_blank" rel="noopener">
           <i class="fa-brands fa-github"></i> {{ t('projects.allRepos') }}
         </a>

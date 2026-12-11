@@ -2,7 +2,7 @@
 
 # 👨‍💻 CV & Portfolio
 
-**Website CV cá nhân phong cách công nghệ, xuất được bản CV PDF hoàn chỉnh chỉ với một nút bấm.**
+**Website cá nhân phong cách công nghệ: giới thiệu, dự án và dịch vụ.**
 
 [![Vue](https://img.shields.io/badge/Vue-3-4FC08D?logo=vuedotjs&logoColor=white)](https://vuejs.org)
 [![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)](https://vite.dev)
@@ -16,7 +16,6 @@
 [Công nghệ](#-công-nghệ) •
 [Bắt đầu nhanh](#-bắt-đầu-nhanh) •
 [Router](#-đường-dẫn-router) •
-[Xuất CV PDF](#-xuất-cv-pdf) •
 [Deploy](#-deploy)
 
 <img src="docs/screenshots/home.jpg" alt="Trang chủ" width="100%" />
@@ -43,15 +42,12 @@
 ## ✨ Tính năng
 
 - 🎨 **Giao diện công nghệ**: tông xanh dương nhạt trên nền tối; mạng hạt (particle network), con trỏ phát sáng, chữ glitch, dòng chữ tự gõ, thẻ nghiêng 3D, màn hình khởi động kiểu terminal.
-- 📄 **Xuất CV PDF** (tiếng Việt / tiếng Anh): xem trước tờ A4, rồi tải PDF ngay hoặc in / lưu PDF với chữ sắc nét.
+- 📄 **CV PDF** (tiếng Việt / tiếng Anh): dựng sẵn tờ A4 từ cùng một nguồn dữ liệu với website.
 - 🗂️ **Trang case study** cho từng dự án: bài toán, giải pháp, tính năng, khó khăn, kết quả, thư viện ảnh.
-- 💼 **Dịch vụ & yêu cầu báo giá**: danh sách dịch vụ, quy trình làm việc, form báo giá.
-- ✍️ **Blog** viết bằng Markdown, có trang riêng cho từng bài.
-- 🐙 **Hoạt động GitHub** trực tiếp: số repo, ngôn ngữ, repo mới cập nhật, biểu đồ đóng góp.
+- 💼 **Dịch vụ & liên hệ**: danh sách dịch vụ, form liên hệ kèm yêu cầu báo giá.
 - 🤖 **Chatbot "Hỏi về mình"**: trả lời câu hỏi về kinh nghiệm, dự án dựa trên CV.
-- ⌨️ **Bảng lệnh Ctrl+K** kiểu terminal để chuyển trang, mở dự án, xuất CV.
+- ⌨️ **Bảng lệnh Ctrl+K** kiểu terminal để chuyển trang, mở dự án.
 - 🌐 **Song ngữ Việt / Anh**, đổi bằng một nút.
-- 📖 Trang **/uses**, **/now** và **sổ lưu bút** (đăng nhập GitHub).
 - 🔎 **SEO & chia sẻ link**: mỗi trang có tiêu đề, mô tả và ảnh xem trước riêng; có sitemap.
 - 📱 **Responsive**: hiển thị tốt trên máy tính, tablet và điện thoại.
 
@@ -60,7 +56,7 @@
 | Phần | Công nghệ |
 |---|---|
 | **Frontend** | Vue 3 (Composition API, `<script setup>`), Vue Router 4, Vite 6 |
-| **Thư viện** | html2pdf.js (chỉ tải khi bấm "Tải PDF"), marked (Markdown), Font Awesome |
+| **Thư viện** | html2pdf.js (chỉ tải khi bấm "Tải PDF"), Font Awesome |
 | **Backend** | Node.js 22, Express 4, Helmet, compression, Claude API (chatbot) |
 | **Deploy** | Render (frontend + backend trong 1 service) |
 
@@ -87,29 +83,16 @@ Website vẫn là **một trang cuộn liền mạch**, nhưng mỗi phần có 
 |---|---|
 | `/` | Trang chủ |
 | `/about` | Giới thiệu |
-| `/experience` | Học vấn & Kinh nghiệm |
 | `/skills` | Kỹ năng |
 | `/projects` | Dự án |
-| `/services` | Dịch vụ & yêu cầu báo giá |
-| `/contact` | Liên hệ |
-| `/cv` | Xem trước & xuất CV PDF |
+| `/services` | Dịch vụ |
+| `/contact` | Liên hệ & yêu cầu báo giá |
 | `/projects/:slug` | Trang case study 1 dự án, vd `/projects/passbee` |
-| `/blog`, `/blog/:slug` | Blog và từng bài viết |
-| `/uses` · `/now` · `/guestbook` | Công cụ đang dùng · Đang làm gì · Sổ lưu bút |
 | *(khác)* | Trang 404 |
 
 Thêm `?lang=en` vào link để mở thẳng bản tiếng Anh, vd `/projects/passbee?lang=en`.
 
 Toàn bộ route khai báo trong [`frontend/src/router/index.js`](frontend/src/router/index.js).
-
-## 📄 Xuất CV PDF
-
-Bấm **Xuất CV** trên website để xem trước tờ A4, rồi chọn:
-
-| Cách | Ưu điểm | Lưu ý |
-|---|---|---|
-| **Tải PDF** | Tải ngay 1 file | Chữ dạng ảnh, không copy được; cần Internet |
-| **In / Lưu PDF** | Chữ sắc nét, copy được, link bấm được | Chọn *Lưu dưới dạng PDF*, bật **Đồ họa nền**, lề **Không có** |
 
 ## 🚢 Deploy
 

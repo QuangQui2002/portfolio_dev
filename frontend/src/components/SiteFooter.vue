@@ -1,6 +1,6 @@
 <script setup>
 import { computed } from 'vue';
-import { profile, state } from '@/store.js';
+import { profile, state, zaloUrl } from '@/store.js';
 import { PAGES } from '@/router/sections.js';
 import { scrollToSection } from '@/composables/useSections.js';
 import { useScrollY } from '@/composables/useScrollY.js';
@@ -8,14 +8,16 @@ import { t } from '@/i18n/index.js';
 
 const scrollY = useScrollY();
 const showTop = computed(() => scrollY.value > 600);
+// Số nút nổi đang nằm bên dưới nút "lên đầu trang" (chatbot, Zalo)
+const below = computed(() => (state.features.chat ? 1 : 0) + (zaloUrl.value ? 1 : 0));
 const year = new Date().getFullYear();
-const pages = [...PAGES, { id: 'cv', path: '/cv', label: 'nav.cv', icon: 'fa-solid fa-file-pdf' }];
+const pages = PAGES.filter((p) => p.id !== 'blog'); // Blog đã có trên menu
 </script>
 
 <template>
   <footer class="footer">
     <div class="container">
-      <nav class="footer-links" :aria-label="t('footer.more')">
+      <nav v-if="pages.length" class="footer-links" :aria-label="t('footer.more')">
         <RouterLink v-for="p in pages" :key="p.id" :to="p.path"><i :class="p.icon"></i> {{ t(p.label) }}</RouterLink>
       </nav>
       <div class="footer-inner">
@@ -26,7 +28,8 @@ const pages = [...PAGES, { id: 'cv', path: '/cv', label: 'nav.cv', icon: 'fa-sol
   </footer>
   <button
     class="to-top"
-    :class="{ show: showTop, 'with-chat': state.features.chat }"
+    :class="{ show: showTop }"
+    :style="{ '--below': below }"
     :aria-label="t('nav.home')"
     @click="scrollToSection('home')"
   >

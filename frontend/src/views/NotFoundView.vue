@@ -20,7 +20,6 @@ const links = [...SECTIONS.filter((s) => s.id !== 'home'), ...PAGES];
           <p class="notfound-text">{{ t('notFound.text') }}</p>
           <div class="notfound-actions">
             <button class="btn btn-primary" @click="router.push('/')"><i class="fa-solid fa-house"></i> {{ t('notFound.home') }}</button>
-            <button class="btn btn-ghost" @click="router.push('/cv')"><i class="fa-solid fa-file-pdf"></i> {{ t('notFound.cv') }}</button>
           </div>
           <nav class="notfound-links">
             <RouterLink v-for="s in links" :key="s.id" :to="s.path" class="mono">{{ s.path }}</RouterLink>

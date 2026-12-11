@@ -3,6 +3,7 @@ import { computed } from 'vue';
 import { cv, profile } from '@/store.js';
 import { t } from '@/i18n/index.js';
 import SectionHead from '@/components/SectionHead.vue';
+import { sectionIndex } from '@/router/sections.js';
 
 const P = profile;
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -14,10 +15,10 @@ const info = computed(() =>
   [
     { icon: 'fa-solid fa-user-tie', label: t('about.position'), value: P.value.title },
     { icon: 'fa-solid fa-compass', label: t('about.orientation'), value: P.value.orientation },
-    { icon: 'fa-solid fa-phone', label: t('about.phone'), value: P.value.phone, href: `tel:${P.value.phone.replace(/\s/g, '')}` },
+    cv.value.show?.phone && { icon: 'fa-solid fa-phone', label: t('about.phone'), value: P.value.phone, href: `tel:${P.value.phone.replace(/\s/g, '')}` },
     { icon: 'fa-solid fa-envelope', label: t('about.email'), value: P.value.email, href: `mailto:${P.value.email}` },
-    { icon: 'fa-solid fa-location-dot', label: t('about.location'), value: P.value.location },
-    P.value.birthday && { icon: 'fa-solid fa-cake-candles', label: t('about.birthday'), value: P.value.birthday },
+    cv.value.show?.location && { icon: 'fa-solid fa-location-dot', label: t('about.location'), value: P.value.location },
+    cv.value.show?.birthday && P.value.birthday && { icon: 'fa-solid fa-cake-candles', label: t('about.birthday'), value: P.value.birthday },
   ].filter(Boolean)
 );
 
@@ -41,7 +42,7 @@ const stats = computed(() => {
 <template>
   <section id="about" class="section">
     <div class="container">
-      <SectionHead index="01" :title="t('about.title')" code="about_me" />
+      <SectionHead :index="sectionIndex('about')" :title="t('about.title')" code="about_me" />
       <div class="about-grid">
         <div v-reveal class="about-text">
           <p class="lead" v-html="summaryHtml"></p>
