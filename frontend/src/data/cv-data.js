@@ -143,24 +143,44 @@ export default {
       inCV: true,
     },
     {
+      name: 'Kinh Phật',
+      folder: 'kinh_phat',
+      language: 'Dart',
+      description:
+        'Ứng dụng mobile (Android / iOS) đọc kinh, chú, nghi thức và văn khấn Phật giáo, đọc offline hoàn toàn; kèm nghe tụng kinh, giảng pháp và bộ đếm niệm Phật.',
+      highlights: [
+        'Thư viện theo 4 danh mục: Kinh tụng, Thần chú, Nghi thức & Kệ, Văn khấn; có Đọc gần đây và Yêu thích.',
+        'Màn hình đọc: chỉnh cỡ chữ, 3 màu nền (Sáng / Giấy cũ / Ban đêm), tự nhớ vị trí đang đọc.',
+        'Tìm kiếm trong tiêu đề và nội dung, gõ có dấu hay không dấu đều ra kết quả.',
+        'Nghe kinh: tụng kinh và giảng pháp theo album, phát nền khi tắt màn hình, điều khiển trên thanh thông báo, tua ±, chỉnh tốc độ 0.75x–1.5x, tự nhớ chỗ đang nghe.',
+        'Niệm Phật: bộ đếm theo tràng hạt 108 hạt, rung nhẹ mỗi lần chạm, lưu tổng tích luỹ.',
+        'Giao diện Material Design, hỗ trợ chế độ tối; thêm bài mới chỉ cần thêm file .txt, không phải sửa mã.',
+      ],
+      tech: ['Flutter', 'Dart', 'just_audio', 'SharedPreferences', 'Android / iOS'],
+      github: '',
+      demo: '',
+      cover: '00_tong_hop_portfolio.png',
+      inCV: true,
+    },
+    {
       name: 'Sổ Quán',
       folder: 'so_quan',
       language: 'JavaScript', // ⚠ kiểm tra lại ngôn ngữ chính
       description:
         'Phần mềm quản lý bán hàng (POS) cho quán cà phê – quán ăn: bán hàng tại quầy, in hóa đơn, quản lý thực đơn, nhân viên và thống kê doanh thu. Giao diện demo cho quán Danny Coffee.',
       highlights: [
-        'Màn hình bán hàng: lọc món theo danh mục, tìm kiếm, giỏ hàng có ghi chú riêng từng món (ít đá, ít ngọt…).',
+        'Màn hình bán hàng: lọc món theo danh mục, tìm kiếm, mở nhiều đơn cùng lúc, ghi chú riêng từng món (ít đá, ít ngọt…).',
         'Áp dụng khuyến mãi (%) và VAT, thanh toán tiền mặt hoặc chuyển khoản.',
         'In hóa đơn khổ máy POS kèm mã QR Wi-Fi; tra cứu lịch sử hóa đơn theo ngày và in lại.',
         'Quản lý danh mục và món: giá, hình ảnh, trạng thái còn bán / ngừng bán.',
         'Tổng quan & thống kê theo khoảng thời gian: doanh thu theo ngày, phương thức thanh toán, món bán chạy.',
-        'Đăng nhập, quản lý tài khoản nhân viên và cấu hình thông tin cửa hàng.',
+        'Phân quyền quản lý / nhân viên: nhân viên chỉ thấy Bán hàng, Danh mục và Hóa đơn.',
+        'Cấu hình cửa hàng: tên, địa chỉ, logo, ảnh nền đăng nhập và màu chủ đạo của giao diện.',
       ],
       tech: ['JavaScript', 'HTML/CSS', 'REST API'], // ⚠ bổ sung backend / database thật
       github: 'https://github.com/QuangQui2002/soquan_manage',
       demo: '',
-      cover: 'login_tongquan.png',
-      images: ['login_tongquan.png', 'banhang.png', 'hoadon.png', 'monan.png', 'thongke.png'],
+      // ảnh 1.jpg → 9.jpg tự xếp theo số, 1.jpg là ảnh bìa
       inCV: true,
     },
     {
@@ -173,13 +193,13 @@ export default {
         'Thêm ứng dụng cần bảo vệ từ tệp .exe hoặc shortcut .lnk, đặt mật khẩu riêng cho từng ứng dụng.',
         'Theo dõi tiến trình (Process Monitor) để chặn ứng dụng bị mở trực tiếp, bắt buộc nhập mật khẩu trước khi chạy.',
         'Bật / tắt bảo vệ, mở nhanh, đổi mật khẩu và gỡ bảo vệ cho từng ứng dụng.',
+        'Cài đặt: chạy cùng Windows, khởi động ẩn, ẩn khi đóng (vẫn bảo vệ chạy nền), đặt mật khẩu mở chính PassBee.',
         'Giao diện hiện đại, hỗ trợ song ngữ Tiếng Việt / English.',
       ],
       tech: ['Windows Desktop', 'Process Monitor', 'Song ngữ VI / EN'], // ⚠ bổ sung framework thật
       github: 'https://github.com/QuangQui2002/passbee',
       demo: '',
-      cover: 'dashboard.png',
-      images: ['dashboard.png', 'add.png', 'inputpass.png', 'changepass.png'],
+      cover: '5.jpg', // màn hình chính có danh sách ứng dụng; các ảnh còn lại xếp 1 → 4
       inCV: true,
     },
     {

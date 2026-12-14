@@ -49,16 +49,30 @@ export default {
       ],
     },
     {
+      name: 'Kinh Phật (Buddhist Sutras)',
+      description:
+        'A mobile app (Android / iOS) for reading Buddhist sutras, mantras, rituals and prayers, fully offline, with sutra-chanting and dharma-talk audio and a recitation counter.',
+      highlights: [
+        'Library in 4 categories: Sutras, Mantras, Rituals & Verses, Prayers; plus Recently read and Favorites.',
+        'Reader: adjustable font size, 3 background themes (Light / Old paper / Night), remembers where you left off.',
+        'Search titles and full text, with or without Vietnamese diacritics.',
+        'Audio: chanting and dharma talks by album, background playback with notification controls, skip ±, 0.75x–1.5x speed, resumes where you stopped.',
+        'Recitation counter: a 108-bead mala, gentle vibration on each tap, lifetime total saved.',
+        'Material Design UI with dark mode; new texts are added as .txt files, no code changes needed.',
+      ],
+    },
+    {
       name: 'Sổ Quán (Shop Ledger)',
       description:
         'Point-of-sale (POS) software for cafés and small restaurants: counter sales, receipt printing, menu, staff and revenue reports. Demo UI for "Danny Coffee".',
       highlights: [
-        'Sales screen: filter by category, search, cart with per-item notes (less ice, less sugar…).',
+        'Sales screen: filter by category, search, several open orders at once, per-item notes (less ice, less sugar…).',
         'Discounts (%) and VAT, cash or bank-transfer payments.',
         'Prints POS-size receipts with a Wi-Fi QR code; search receipt history by date and reprint.',
         'Category and menu management: prices, photos, on-sale / sold-out status.',
         'Dashboard and reports over any date range: daily revenue, payment methods, best sellers.',
-        'Sign-in, staff accounts and store settings.',
+        'Manager / staff roles: staff only see Sales, Categories and Receipts.',
+        'Store settings: name, address, logo, login background and the UI accent color.',
       ],
       tech: ['JavaScript', 'HTML/CSS', 'REST API'],
     },
@@ -68,6 +82,7 @@ export default {
         'Protect any .exe file or .lnk shortcut, with a separate password per app.',
         'Process monitoring blocks protected apps from being opened directly — a password is required first.',
         'Toggle protection, quick launch, change password or remove protection per app.',
+        'Settings: start with Windows, start hidden, hide on close (protection keeps running), master password for PassBee itself.',
         'Modern UI with Vietnamese / English support.',
       ],
       tech: ['Windows Desktop', 'Process Monitor', 'Bilingual VI / EN'],
