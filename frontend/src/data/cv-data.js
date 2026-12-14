@@ -138,7 +138,8 @@ export default {
       ],
       github: '',
       demo: '',
-      cover: 'project_1.png',
+      cover: 'project_3.jpg',
+      images: ['project_3.jpg', 'project_2.jpg'],
       inCV: true,
     },
     {
